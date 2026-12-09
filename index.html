@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Admission Hub Pro — Portal & Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Hind Siliguri', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+    body { font-family: 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .input-box {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 0.75rem;
+      padding: 0.58rem 0.85rem; font-size: 0.88rem; background: #fff; color: #0f172a;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+    .dark .input-box {
+      background: #1e293b; border-color: #334155; color: #f1f5f9;
+    }
+    .input-box:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.16); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printableArea, #printableArea * { visibility: visible !important; }
+      #printableArea {
+        position: absolute !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; background: #fff !important; color: #000 !important;
+        padding: 12px !important; box-shadow: none !important; border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+
+  <!-- ==================== গেট ১: অ্যাডমিন লগইন ==================== -->
+  <div id="adminLoginGate" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-between p-4">
+    <div></div>
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-7 shadow-2xl text-center border border-slate-100 dark:border-slate-800">
+      <div class="w-16 h-16 bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-sky-100 dark:border-sky-900">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">Admission Hub Pro</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-6">অ্যাডমিন ড্যাশবোর্ড আনলক করতে সিক্রেট পিন দিন</p>
+
+      <form id="adminLoginForm" class="space-y-3.5">
+        <input type="password" id="adminPinInput" placeholder="••••••••" required autocomplete="off"
+          class="w-full text-center tracking-[0.35em] text-xl font-bold border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl py-3 px-4 focus:outline-none focus:border-sky-600">
+        <button type="submit" id="adminLoginBtn"
+          class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+          <span>ড্যাশবোর্ড আনলক করুন</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <p id="adminLoginError" class="text-xs text-rose-500 font-semibold mt-3 hidden"></p>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 pb-2">
+      Crafted by <a href="https://OmarFaruk.dev.bd" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline font-semibold">MD Omar Faruk Miah • OmarFaruk.dev.bd</a>
+    </div>
+  </div>
+
+  <!-- ==================== গেট ২: স্টুডেন্ট পোর্টাল লগইন ==================== -->
+  <div id="studentLoginGate" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-between p-4 overflow-y-auto">
+    <div></div>
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-7 shadow-2xl text-center border border-slate-100 dark:border-slate-800 my-auto">
+      <div class="w-16 h-16 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-emerald-100 dark:border-emerald-900">
+        <i data-lucide="user-check" class="w-8 h-8"></i>
+      </div>
+
+      <span id="portalBadge" class="inline-block bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold px-3 py-1 rounded-full mb-2">
+        সুরক্ষিত ভর্তি পোর্টাল
+      </span>
+
+      <h2 id="portalWelcomeTitle" class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+        লোড হচ্ছে...
+      </h2>
+
+      <p id="portalWelcomeSubtitle" class="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-2 mb-6 leading-relaxed">
+        তোমার তথ্য এক্সেস করার জন্য আমার থেকে প্রাপ্ত সিক্রেট কী-টি নিচে দাও।
+      </p>
+
+      <form id="studentLoginForm" class="space-y-3.5">
+        <input type="password" id="studentKeyInput" placeholder="সিক্রেট কী (Secret Key) লিখুন..." required autocomplete="off"
+          class="w-full text-center tracking-wider text-lg font-bold border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl py-3 px-4 focus:outline-none focus:border-emerald-600">
+        <button type="submit" id="studentLoginBtn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+          <span>তথ্য আনলক করুন</span>
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <p id="studentLoginError" class="text-xs text-rose-500 font-semibold mt-3 hidden"></p>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+        🔒 এই পোর্টালটি শুধুমাত্র তোমার ব্যক্তিগত ভর্তি আবেদন তথ্য ও অ্যাডমিট কার্ড দেখার জন্য সংরক্ষিত।
+      </div>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 pt-4 pb-2">
+      Developed by <a href="https://OmarFaruk.dev.bd" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">MD Omar Faruk Miah • OmarFaruk.dev.bd</a>
+    </div>
+  </div>
+
+  <!-- ==================== স্টুডেন্ট রিড-অনলি পোর্টাল ভিউ ==================== -->
+  <div id="studentPortalView" class="hidden w-full max-w-3xl mx-auto flex-1">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-xs shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-base text-slate-900 dark:text-white truncate">ভর্তি আবেদন ও ডকুমেন্ট পোর্টাল</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">তথ্য কপি, প্রিন্ট ও অ্যাডমিট কার্ড ডাউনলোড</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="downloadPortalZip()" id="portalZipBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="archive" class="w-4 h-4 shrink-0"></i> <span>সব ফাইল জিপ আকারে ডাউনলোড করুন</span>
+        </button>
+        <button onclick="window.print()" class="bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> <span class="hidden sm:inline">প্রিন্ট</span>
+        </button>
+        <button onclick="toggleDarkMode()" title="থিম পরিবর্তন" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+        </button>
+        <button onclick="location.reload()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300" title="লক করুন">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="studentPortalContent" class="p-4 md:p-6 space-y-5"></div>
+  </div>
+
+  <!-- ==================== ৩.২ ফাইল লিংক লগইন গেট (দোকানদার / প্রিন্ট-অনলি) ==================== -->
+  <div id="filePortalLoginGate" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 w-full max-w-md text-center">
+      <div class="w-16 h-16 bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs">
+        <i data-lucide="printer" class="w-8 h-8"></i>
+      </div>
+      <span id="filePortalBadge" class="inline-block bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300 text-[11px] font-bold px-3 py-1 rounded-full mb-2">
+        ফাইল প্রিন্ট ও ডাউনলোড
+      </span>
+      <h2 id="filePortalWelcomeTitle" class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+        ডকুমেন্ট ফাইল পোর্টাল
+      </h2>
+      <p id="filePortalWelcomeSubtitle" class="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-2 mb-6 leading-relaxed">
+        ফাইলগুলো দেখতে ও প্রিন্ট করতে ফাইল পাসওয়ার্ড দিন
+      </p>
+
+      <form id="filePortalLoginForm" class="space-y-4">
+        <input type="text" id="filePortalKeyInput" placeholder="ফাইল পাসওয়ার্ড লিখুন" required
+          class="input-box text-center text-base font-mono tracking-wider py-3.5">
+        <button type="submit" id="filePortalLoginBtn"
+          class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>ফাইলগুলো দেখুন</span>
+        </button>
+      </form>
+      <p id="filePortalLoginError" class="text-rose-500 text-xs font-medium mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- ==================== ৩.৩ ফাইল লিংক ভিউ (দোকানদার / প্রিন্ট-অনলি) ==================== -->
+  <div id="filePortalView" class="hidden w-full max-w-3xl mx-auto flex-1">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-sky-600 text-white p-2 rounded-xl shadow-xs shrink-0">
+          <i data-lucide="printer" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h3 id="filePortalStudentName" class="font-bold text-base text-slate-900 dark:text-white truncate">ডকুমেন্ট ফাইল পোর্টাল</h3>
+          <p id="filePortalStudentId" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">শুধুমাত্র প্রিন্ট ও ডাউনলোড</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="downloadFilePortalZip()" id="filePortalZipBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="file-archive" class="w-4 h-4 shrink-0"></i> <span>সব ফাইল জিপ আকারে ডাউনলোড করুন</span>
+        </button>
+        <button onclick="toggleDarkMode()" title="থিম পরিবর্তন" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+        </button>
+        <button onclick="location.reload()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300" title="লক করুন">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+    <div id="filePortalContent" class="p-4 md:p-6 space-y-5"></div>
+  </div>
+
+  <!-- ==================== মূল অ্যাডমিন ড্যাশবোর্ড ==================== -->
+  <div id="mainApp" class="hidden w-full max-w-6xl mx-auto flex-1">
+
+    <!-- রেসপন্সিভ নেভিগেশন বার -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchView('dashboard')">
+        <div class="bg-gradient-to-br from-sky-600 to-indigo-600 text-white p-2.5 rounded-xl shadow-sm shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-base md:text-lg leading-tight text-slate-900 dark:text-white truncate">Admission Hub Pro</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">পার্সোনাল অ্যাডমিশন ম্যানেজার ও পোর্টাল</p>
+        </div>
+      </div>
+
+      <!-- নেভিগেশন অ্যাকশন -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="switchView('dashboard')" id="navDashBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1.5">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">ড্যাশবোর্ড</span>
+        </button>
+        <button onclick="openNewStudentForm()" id="navAddBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <span>নতুন শিক্ষার্থী</span>
+        </button>
+        <button onclick="openSettingsModal()" title="সেটিংস, ভার্সিটি লিংক ও টেমপ্লেট" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleDarkMode()" title="ডার্ক / লাইট মোড" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+        </button>
+        <button onclick="refreshAllData()" title="রিফ্রেশ" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="logoutAdmin()" title="লক করুন" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ভিউ ১: ড্যাশবোর্ড -->
+    <main id="dashboardView" class="p-4 md:p-6 space-y-5">
+
+      <!-- স্ট্যাটাস কার্ডস -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">মোট শিক্ষার্থী</p>
+            <p id="statStudents" class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">মোট আবেদন</p>
+            <p id="statApps" class="text-xl md:text-2xl font-bold text-sky-600 dark:text-sky-400 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">সংরক্ষিত ফাইল</p>
+            <p id="statDocs" class="text-xl md:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <i data-lucide="folder-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 font-medium">শেয়ার্ড পোর্টাল</p>
+            <p id="statShared" class="text-xl md:text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="share-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- কলাপসিবল অ্যানালিটিক্স ও কুইক ভার্সিটি লিংক বার -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- ভার্সিটি ভিত্তিক আবেদন চার্ট -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i> বিশ্ববিদ্যালয়ভিত্তিক আবেদন চিত্র
+            </h3>
+            <span class="text-[11px] text-slate-400">লাইভ হিসাব</span>
+          </div>
+          <div id="uniChartBars" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- সেভ করা ভার্সিটি পোর্টাল লিংকসমূহ -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i> বিশ্ববিদ্যালয় আবেদন ও অ্যাডমিট লিংক
+              </h3>
+              <button onclick="openSettingsModal('links')" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                + লিংক সেট করুন
+              </button>
+            </div>
+            <div id="quickUniLinksBox" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button onclick="bulkGenerateAllMissing()" class="bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> সব বাকি পোর্টাল তৈরি করুন
+            </button>
+            <button onclick="exportBackupJSON()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> ব্যাকআপ (JSON)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- সার্চ, ফিল্টার ও Active/Trash ট্যাব -->
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="text" id="searchInput" oninput="renderStudentGrid()"
+              placeholder="নাম, ID, HSC/SSC রোল বা মোবাইল নাম্বার দিয়ে খুঁজুন..."
+              class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+          </div>
+          <select id="uniFilter" onchange="renderStudentGrid()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500">
+            <option value="">সকল বিশ্ববিদ্যালয়</option>
+            <option value="DU">ঢাকা বিশ্ববিদ্যালয় (DU)</option>
+            <option value="RU">রাজশাহী বিশ্ববিদ্যালয় (RU)</option>
+            <option value="JU">জাহাঙ্গীরনগর বিশ্ববিদ্যালয় (JU)</option>
+            <option value="Medical">মেডিকেল (Medical)</option>
+            <option value="JnU">জগন্নাথ বিশ্ববিদ্যালয় (JnU)</option>
+            <option value="GST">গুচ্ছ (GST)</option>
+            <option value="Agri">কৃষি গুচ্ছ (Agri)</option>
+            <option value="BUP">বিইউপি (BUP)</option>
+            <option value="CU">চট্টগ্রাম বিশ্ববিদ্যালয় (CU)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setListTab('Active')" id="tabActiveBtn" class="px-3 py-1.5 rounded-lg font-bold bg-sky-600 text-white">
+              সক্রিয় শিক্ষার্থী (<span id="countActive">0</span>)
+            </button>
+            <button onclick="setListTab('Trashed')" id="tabTrashBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              ট্র্যাশ (<span id="countTrashed">0</span>)
+            </button>
+          </div>
+          <div id="trashActionsBar" class="hidden flex items-center gap-2">
+            <button onclick="emptyAllTrash()" class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-2.5 py-1 rounded-lg font-semibold">
+              ট্র্যাশ খালি করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- শিক্ষার্থীর কার্ড গ্রিড -->
+      <div id="studentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </main>
+
+    <!-- ভিউ ২: নতুন শিক্ষার্থী যোগ বা এডিট ফর্ম -->
+    <section id="formView" class="hidden p-4 md:p-6 max-w-4xl mx-auto">
+      <div class="mb-4 flex items-center justify-between">
+        <button type="button" onclick="switchView('dashboard')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> ড্যাশবোর্ডে ফিরুন
+        </button>
+        <span id="formModeBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">নতুন শিক্ষার্থী নিবন্ধন</span>
+      </div>
+
+      <!-- ডুপ্লিকেট সতর্কতা বক্স -->
+      <div id="duplicateWarningBox" class="hidden mb-4 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-3 rounded-2xl text-xs flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-600"></i>
+        <span id="duplicateWarningText"></span>
+      </div>
+
+      <form id="studentForm" class="space-y-5">
+        <input type="hidden" id="editStudentId" value="">
+
+        <!-- সেকশন ১: মৌলিক তথ্য -->
+        <div class="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h2 class="font-bold text-sky-700 dark:text-sky-400 text-base flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4"></i> ১. শিক্ষার্থীর মৌলিক ও একাডেমিক তথ্য
+            </h2>
+            <button type="button" onclick="applyDefaultsToAllUnis(true)" class="text-xs bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 font-semibold px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> সব বিশ্ববিদ্যালয়ে মোবাইল ও পেমেন্ট অটো-ফিল
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">শিক্ষার্থীর নাম *</label>
+              <input type="text" name="name" oninput="checkDuplicateLive()" required placeholder="পূর্ণ নাম লিখুন" class="input-box mt-1">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">বাবার নাম</label>
+              <input type="text" name="father" placeholder="বাবার নাম" class="input-box mt-1">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">মায়ের নাম</label>
+              <input type="text" name="mother" placeholder="মায়ের নাম" class="input-box mt-1">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">জন্মতারিখ</label>
+              <input type="text" name="dob" placeholder="DD-MM-YYYY" class="input-box mt-1">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">এইচএসসি (HSC) রোল</label>
+              <input type="text" name="hscRoll" oninput="checkDuplicateLive()" placeholder="HSC Roll" class="input-box mt-1 font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">এসএসসি (SSC) রোল</label>
+              <input type="text" name="sscRoll" oninput="checkDuplicateLive()" placeholder="SSC Roll" class="input-box mt-1 font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">রেজিস্ট্রেশন নাম্বার</label>
+              <input type="text" name="regNo" placeholder="Registration No" class="input-box mt-1 font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">ব্যক্তিগত মোবাইল (অটো-ফিল হবে)</label>
+              <input type="tel" name="mobile" id="defaultMobileInput" oninput="syncDefaultNumbers()" placeholder="01XXXXXXXXX" class="input-box mt-1 font-mono">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">ডিফল্ট পেমেন্ট নাম্বার (অটো-ফিল হবে)</label>
+              <input type="tel" name="bkash" id="defaultPayInput" oninput="syncDefaultNumbers()" placeholder="bKash/Nagad Payment No" class="input-box mt-1 font-mono">
+            </div>
+          </div>
+        </div>
+
+        <!-- সেকশন ২: প্রতিটি বিশ্ববিদ্যালয়ের বিস্তারিত তথ্য -->
+        <div class="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h2 class="font-bold text-sky-700 dark:text-sky-400 text-base flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4"></i> ২. বিশ্ববিদ্যালয়ভিত্তিক আবেদন, ইউনিট ও ডকুমেন্ট
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ইউনিট (A, B, C, D, E, IBA) সিলেক্ট করলে নিচে স্বয়ংক্রিয়ভাবে অ্যাডমিট কার্ড ও পেমেন্ট স্লিপের নাম সাজেস্ট করবে।</p>
+          </div>
+          <div id="coreUniList" class="space-y-3"></div>
+        </div>
+
+        <!-- সেকশন ৩: অতিরিক্ত বিশ্ববিদ্যালয় -->
+        <div class="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <div>
+              <h2 class="font-bold text-sky-700 dark:text-sky-400 text-base flex items-center gap-2">
+                <i data-lucide="folder-plus" class="w-4 h-4"></i> ৩. অন্যান্য বিশ্ববিদ্যালয় (BUET, RUET, SUST ইত্যাদি)
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">তালিকার বাইরের যেকোনো বিশ্ববিদ্যালয় ও ডকুমেন্ট এখানে যোগ করুন।</p>
+            </div>
+            <button type="button" onclick="addExtraUniRow()" class="text-xs bg-sky-50 dark:bg-sky-950 hover:bg-sky-100 text-sky-700 dark:text-sky-300 font-semibold px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 shrink-0">
+              + বিশ্ববিদ্যালয় যোগ
+            </button>
+          </div>
+          <div id="extraUniContainer" class="space-y-3"></div>
+        </div>
+
+        <button type="submit" id="saveBtn" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-4 rounded-2xl shadow-lg transition text-base">
+          গুগল শিটে সংরক্ষণ করুন
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ==================== ডেভেলপার ফুটার ==================== -->
+  <footer class="w-full bg-slate-900 text-slate-300 mt-12 no-print border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-7 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-center md:text-left">
+        <div class="bg-sky-500/15 border border-sky-500/30 text-sky-400 p-2.5 rounded-xl">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="font-bold text-white text-sm">Admission Hub Pro</p>
+          <p class="text-xs text-slate-400">Personal Admission Tracker & Encrypted Student Portal</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-3 text-xs">
+        <span class="text-slate-400">Designed & Developed by</span>
+        <a href="https://OmarFaruk.dev.bd" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-slate-800 hover:bg-sky-600 text-white border border-slate-700 hover:border-sky-500 px-4 py-2 rounded-xl font-semibold transition shadow-sm">
+          <i data-lucide="code-2" class="w-4 h-4 text-sky-400"></i>
+          <span>MD Omar Faruk Miah</span>
+          <span class="text-[11px] text-sky-300 font-mono">(OmarFaruk.dev.bd)</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== শিক্ষার্থীর পূর্ণাঙ্গ প্রোফাইল মোডাল ==================== -->
+  <div id="profileModal" class="fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-xs hidden flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[93vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+
+      <!-- মোডাল টপ বার -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 no-print">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modalStudentBadge" class="bg-sky-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">#01</span>
+          <h3 id="modalStudentTitle" class="font-bold text-base md:text-lg text-slate-900 dark:text-white truncate">শিক্ষার্থীর প্রোফাইল</h3>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <button onclick="openMessageComposer()" title="মেসেজ ও WhatsApp" class="px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs">
+            <i data-lucide="message-square" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">মেসেজ</span>
+          </button>
+          <button onclick="openShareConfigModal()" title="শেয়ার লিংক ও পাসওয়ার্ড কন্ট্রোল" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs">
+            <i data-lucide="key" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">শেয়ার</span>
+          </button>
+          <button onclick="downloadStudentZip()" id="adminZipBtn" title="সব ফাইল জিপ আকারে ডাউনলোড করুন" class="px-2.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs">
+            <i data-lucide="archive" class="w-3.5 h-3.5 shrink-0"></i> <span>সব ফাইল জিপ আকারে ডাউনলোড করুন</span>
+          </button>
+          <button onclick="copyFullStudentSummary()" title="সব তথ্য কপি" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+          </button>
+          <button onclick="window.print()" title="প্রিন্ট করুন" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+          <button id="modalEditBtn" class="px-2.5 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/60 hover:bg-amber-200 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> <span>এডিট</span>
+          </button>
+          <button onclick="closeProfileModal()" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-700 dark:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- প্রোফাইল কন্টেন্ট -->
+      <div id="printableArea" class="p-5 md:p-6 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== স্টুডেন্ট শেয়ার লিংক ও পাসওয়ার্ড কন্ট্রোল মোডাল ==================== -->
+  <div id="shareConfigModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 p-2 rounded-xl">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-base text-slate-900 dark:text-white">পোর্টাল শেয়ার ও প্রাইভেসি সেটিংস</h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400" id="shareStudentNameLabel">শিক্ষার্থীর নাম</p>
+          </div>
+        </div>
+        <button onclick="closeShareConfigModal()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-700 dark:text-slate-300">১. সিক্রেট কী / পাসওয়ার্ড *</label>
+          <div class="flex gap-2 mt-1">
+            <input type="text" id="shareKeyInput" placeholder="সিক্রেট কী" class="input-box font-mono font-bold text-emerald-800 dark:text-emerald-300">
+            <button type="button" onclick="regenerateAccessCredentials()" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+              নতুন তৈরি
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700 dark:text-slate-300">২. এনক্রিপ্টেড পোর্টাল লিংক</label>
+          <div class="flex gap-2 mt-1">
+            <input type="text" id="generatedShareUrl" readonly class="input-box bg-slate-50 dark:bg-slate-800 text-xs font-mono">
+            <button type="button" onclick="copyText(document.getElementById('generatedShareUrl').value, 'পোর্টাল লিংক')" class="px-3 py-2 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-xl text-xs font-semibold shrink-0">
+              কপি
+            </button>
+          </div>
+        </div>
+
+        <!-- স্টুডেন্ট ভিউতে পাসওয়ার্ড দেখানোর কন্ট্রোল -->
+        <label class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl cursor-pointer">
+          <div>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">পোর্টালে ভার্সিটির পাসওয়ার্ড দেখাবে</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">বন্ধ করলে শিক্ষার্থীর পোর্টালে পাসওয়ার্ড •••••• হয়ে থাকবে</span>
+          </div>
+          <input type="checkbox" id="showPasswordsToggle" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+        </label>
+
+        <!-- ফাইল লিংক (দোকানদার / প্রিন্ট-অনলি) কন্ট্রোল -->
+        <div class="bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 p-3.5 rounded-2xl space-y-2.5">
+          <label class="flex items-center justify-between cursor-pointer">
+            <div>
+              <span class="text-xs font-bold text-sky-900 dark:text-sky-200 flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-600"></i> ফাইল লিংক (দোকান / প্রিন্ট-অনলি)
+              </span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 block">দোকানদার শুধু ফাইল প্রিন্ট/ডাউনলোড করতে পারবে, কোনো পাসওয়ার্ড বা ড্রাইভ লিংক দেখবে না</span>
+            </div>
+            <input type="checkbox" id="fileLinkEnabledToggle" onchange="toggleFileLinkFields()" class="w-5 h-5 accent-sky-600 rounded cursor-pointer shrink-0 ml-2">
+          </label>
+
+          <div id="fileLinkFieldsBox" class="space-y-2 pt-1 border-t border-sky-200/70 dark:border-sky-800/60">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">ফাইল লিংক পাসওয়ার্ড</label>
+              <div class="flex gap-2 mt-1">
+                <input type="text" id="fileKeyInput" placeholder="ফাইল পাসওয়ার্ড" class="input-box font-mono font-bold text-sky-800 dark:text-sky-300 text-xs">
+                <button type="button" onclick="regenerateFileCredentials()" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 rounded-xl text-[11px] font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                  নতুন পাসওয়ার্ড
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">ফাইল লিংক (দোকানদারের জন্য)</label>
+              <div class="flex gap-2 mt-1">
+                <input type="text" id="generatedFileUrl" readonly class="input-box bg-white dark:bg-slate-800 text-[11px] font-mono">
+                <button type="button" onclick="copyText(document.getElementById('generatedFileUrl').value, 'ফাইল লিংক')" class="px-2.5 py-1.5 bg-sky-600 text-white rounded-xl text-[11px] font-semibold shrink-0">
+                  কপি
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" id="saveShareKeyBtn" onclick="saveAndCopyShareInfo(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="copy" class="w-4 h-4"></i> সেভ ও মেসেজ কপি
+        </button>
+        <button type="button" onclick="saveAndCopyShareInfo(true)" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="send" class="w-4 h-4"></i> সেভ ও WhatsApp পাঠান
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== স্মার্ট মেসেজ কম্পোজার মোডাল ==================== -->
+  <div id="messageModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h4 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="message-circle" class="w-5 h-5 text-teal-600"></i> কুইক মেসেজ ও WhatsApp শেয়ার
+          </h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400" id="msgStudentSub">শিক্ষার্থী</p>
+        </div>
+        <button onclick="closeMessageModal()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- টেমপ্লেট বাটনসমূহ -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-400">১. মেসেজ টেমপ্লেট বেছে নিন:</label>
+        <div id="msgTemplateChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- কোন ভার্সিটির জন্য মেসেজ -->
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">বিশ্ববিদ্যালয় (ঐচ্ছিক)</label>
+          <select id="msgUniSelect" onchange="onMsgUniChange()" class="input-box text-xs mt-0.5">
+            <option value="">সাধারণ / সকল</option>
+            <option value="DU">ঢাকা বিশ্ববিদ্যালয় (DU)</option>
+            <option value="RU">রাজশাহী বিশ্ববিদ্যালয় (RU)</option>
+            <option value="JU">জাহাঙ্গীরনগর (JU)</option>
+            <option value="Medical">মেডিকেল (Medical)</option>
+            <option value="JnU">জগন্নাথ (JnU)</option>
+            <option value="GST">গুচ্ছ (GST)</option>
+            <option value="Agri">কৃষি গুচ্ছ (Agri)</option>
+            <option value="BUP">BUP</option>
+            <option value="CU">চট্টগ্রাম (CU)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">ইউনিট (ঐচ্ছিক)</label>
+          <input type="text" id="msgUnitInput" oninput="applySelectedTemplate()" placeholder="যেমন: A Unit" class="input-box text-xs mt-0.5">
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-400">২. মেসেজ প্রিভিউ (এডিট করা যাবে):</label>
+        <textarea id="msgPreviewBox" rows="6" class="input-box mt-1 text-xs leading-relaxed"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="copyText(document.getElementById('msgPreviewBox').value, 'মেসেজ')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> মেসেজ কপি করুন
+        </button>
+        <button type="button" onclick="sendComposedWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="send" class="w-4 h-4"></i> WhatsApp-এ পাঠান
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== সেটিংস মোডাল (ভার্সিটি লিংক, টেমপ্লেট, ব্যাকআপ) ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/70">
+        <h4 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-sky-600"></i> সিস্টেম সেটিংস ও ভার্সিটি লিংক
+        </h4>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-xs">
+        <!-- WhatsApp নাম্বার -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <label class="font-bold text-slate-800 dark:text-slate-200 block">ভুল তথ্য রিপোর্ট পাওয়ার WhatsApp নাম্বার (880 সহ)</label>
+          <input type="text" id="settingAdminWa" placeholder="8801XXXXXXXXX" class="input-box font-mono">
+        </div>
+
+        <!-- প্রতিটি ভার্সিটির ওয়েবসাইট / আবেদন লিংক -->
+        <div class="space-y-2.5">
+          <h5 class="font-bold text-sm text-sky-700 dark:text-sky-400">প্রতিটি বিশ্ববিদ্যালয়ের ওয়েবসাইট / আবেদন লিংক</h5>
+          <p class="text-slate-500 dark:text-slate-400">এখানে লিংক সেভ করলে ড্যাশবোর্ড এবং স্টুডেন্ট পোর্টালে সরাসরি ক্লিক করার বাটন দেখাবে।</p>
+          <div id="settingsUniLinksList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- ব্যাকআপ ও রিস্টোর -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <h5 class="font-bold text-slate-800 dark:text-slate-200">ডাটা ব্যাকআপ ও রিস্টোর (JSON)</h5>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> সম্পূর্ণ ব্যাকআপ ডাউনলোড
+            </button>
+            <label class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-800 dark:text-slate-100 font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> ব্যাকআপ ফাইল রিস্টোর
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex justify-end gap-2">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 font-semibold text-xs">বাতিল</button>
+        <button type="button" id="saveSettingsBtn" onclick="saveSystemSettings()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow">সেটিংস সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ডকুমেন্ট প্রিভিউ মোডাল ==================== -->
+  <div id="docPreviewModal" class="fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm hidden flex items-center justify-center p-3 md:p-6">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-4xl h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800">
+        <h4 id="docPreviewTitle" class="font-bold text-sm md:text-base text-slate-900 dark:text-white truncate pr-2">ডকুমেন্ট প্রিভিউ</h4>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="docDownloadBtn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> ডাউনলোড
+          </a>
+          <a id="docOpenNewTab" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> ফুল স্ক্রিন
+          </a>
+          <button onclick="closeDocModal()" class="p-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-200 dark:bg-slate-950 relative">
+        <iframe id="docPreviewFrame" src="" class="w-full h-full border-0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- টোস্ট নোটিফিকেশন -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-sky-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl hidden"></div>
+
+  <script>
+    // এখানে আপনার Google Apps Script থেকে Deploy করা Web App URL-টি বসান (Deploy > New deployment > Web app URL)
+    const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"; // <-- এখানে আপনার Apps Script Web App URL বসান
+    const AVAILABLE_UNITS = ["A", "B", "C", "D", "E", "IBA"];
+
+    const CORE_UNIS = [
+      { key: "du",   short: "DU",      name: "ঢাকা বিশ্ববিদ্যালয় (DU)",      badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300", bar: "bg-emerald-500" },
+      { key: "ru",   short: "RU",      name: "রাজশাহী বিশ্ববিদ্যালয় (RU)",   badge: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",       bar: "bg-amber-500" },
+      { key: "ju",   short: "JU",      name: "জাহাঙ্গীরনগর বিশ্ববিদ্যালয় (JU)", badge: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300",   bar: "bg-purple-500" },
+      { key: "med",  short: "Medical", name: "মেডিকেল ও ডেন্টাল (Medical)",  badge: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",          bar: "bg-rose-500" },
+      { key: "jnu",  short: "JnU",     name: "জগন্নাথ বিশ্ববিদ্যালয় (JnU)",  badge: "bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300",          bar: "bg-teal-500" },
+      { key: "gst",  short: "GST",     name: "গুচ্ছ ভর্তি পরীক্ষা (GST)",     badge: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300",   bar: "bg-orange-500" },
+      { key: "agri", short: "Agri",    name: "কৃষি গুচ্ছ (Agricultural)",     badge: "bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300",          bar: "bg-lime-500" },
+      { key: "bup",  short: "BUP",     name: "বিইউপি (BUP)",                badge: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300",   bar: "bg-indigo-500" },
+      { key: "cu",   short: "CU",      name: "চট্টগ্রাম বিশ্ববিদ্যালয় (CU)",  badge: "bg-pink-100 text-pink-800 dark:bg-pink-950 dark:text-pink-300",          bar: "bg-pink-500" }
+    ];
+
+    let rawSheetRows = [];
+    let allStudents = [];
+    let currentTab = "Active";
+    let uniDocsMap = {};
+    let uniUnitsMap = {};
+    let extraUnisList = [];
+    let activeProfileStudent = null;
+    let currentPortalToken = "";
+    let currentPortalKey = "";
+    let currentFileToken = "";
+    let currentFileKey = "";
+    let appSettings = { uniLinks: {}, templates: [], adminWhatsApp: "8801XXXXXXXXX" }; // ডিফল্ট অ্যাডমিন WhatsApp নাম্বার (সেটিংস থেকে পরিবর্তনযোগ্য)
+    let selectedTemplateIdx = 0;
+
+    // ==================== থিম (Dark Mode) ====================
+    function initTheme() {
+      const saved = localStorage.getItem("adm_hub_theme");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("adm_hub_theme", isDark ? "dark" : "light");
+      lucide.createIcons();
+    }
+    initTheme();
+    lucide.createIcons();
+
+    // ==================== API HELPER (POST) & HTML ESCAPE ====================
+    function escapeHtml(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // ==================== URL চেক: এনক্রিপ্টেড পোর্টাল নাকি অ্যাডমিন ====================
+    const urlParams = new URLSearchParams(window.location.search);
+    const portalTokenParam = urlParams.get("portal");
+    const filesTokenParam = urlParams.get("files");
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (filesTokenParam) {
+        currentFileToken = filesTokenParam.trim();
+        document.getElementById("adminLoginGate").classList.add("hidden");
+        document.getElementById("filePortalLoginGate").classList.remove("hidden");
+        await loadFilePortalWelcomeName(currentFileToken);
+        lucide.createIcons();
+      } else if (portalTokenParam) {
+        currentPortalToken = portalTokenParam.trim();
+        document.getElementById("adminLoginGate").classList.add("hidden");
+        document.getElementById("studentLoginGate").classList.remove("hidden");
+        await loadPortalWelcomeName(currentPortalToken);
+      } else {
+        const savedPin = sessionStorage.getItem("adm_hub_admin_pin");
+        if (savedPin) unlockAdminApp();
+      }
+    });
+
+    async function loadPortalWelcomeName(token) {
+      const titleEl = document.getElementById("portalWelcomeTitle");
+      const subEl = document.getElementById("portalWelcomeSubtitle");
+      const formEl = document.getElementById("studentLoginForm");
+
+      try {
+        const data = await apiPost({ action: "getPortalWelcome", token });
+        if (data.status === "success" && data.studentName) {
+          document.getElementById("portalBadge").innerText = `Student ID: #${data.studentId}`;
+          titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">${data.studentName}</span>, স্বাগতম!`;
+          subEl.innerText = "তোমার ভর্তি আবেদনের সকল তথ্য ও অ্যাডমিট কার্ড দেখতে সিক্রেট কী-টি নিচে দাও।";
+        } else {
+          titleEl.innerText = "অকার্যকর পোর্টাল লিংক!";
+          subEl.innerText = data.message || "এই লিংকটি সঠিক নয়।";
+          formEl.classList.add("hidden");
+        }
+      } catch (e) {
+        titleEl.innerText = "স্বাগতম!";
+      }
+    }
+
+    // ==================== ফর্মের ভেতরে প্রতিটি বিশ্ববিদ্যালয়ের কার্ড ====================
+    const coreUniList = document.getElementById("coreUniList");
+    CORE_UNIS.forEach(u => {
+      uniDocsMap[u.key] = [];
+      uniUnitsMap[u.key] = [];
+
+      const unitButtonsHtml = AVAILABLE_UNITS.map(unit => `
+        <button type="button" id="unitBtn_${u.key}_${unit}" onclick="toggleUniUnit('${u.key}', '${u.short}', '${unit}')"
+          class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 transition">
+          ${unit}
+        </button>
+      `).join("");
+
+      coreUniList.innerHTML += `
+        <details id="details_${u.key}" ontoggle="if(this.open) autoFillSingleUni('${u.key}')" class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
+          <summary class="px-4 py-3.5 font-semibold text-sm cursor-pointer flex items-center justify-between select-none">
+            <span class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold ${u.badge}">${u.short}</span>
+              <span>${u.name}</span>
+              <span id="unitSummary_${u.key}" class="text-[11px] font-bold text-sky-600 dark:text-sky-400"></span>
+            </span>
+            <span id="status_${u.key}" class="text-[11px] text-slate-400 shrink-0">খালি</span>
+          </summary>
+
+          <div class="p-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <div class="bg-sky-50/60 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/60 rounded-xl p-3 space-y-2">
+              <label class="text-xs font-bold text-sky-950 dark:text-sky-300 block">আবেদনকৃত ইউনিট (একাধিক সিলেক্ট করা যাবে):</label>
+              <div class="flex flex-wrap gap-1.5">${unitButtonsHtml}</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">আবেদনের মোবাইল নাম্বার</label>
+                <input type="tel" id="${u.key}_applied" oninput="updateUniBadge('${u.key}')" placeholder="01XXXXXXXXX" class="input-box mt-0.5 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">ওটিপি (OTP) মোবাইল নাম্বার</label>
+                <input type="tel" id="${u.key}_otp" placeholder="01XXXXXXXXX" class="input-box mt-0.5 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">পেমেন্ট নাম্বার</label>
+                <input type="tel" id="${u.key}_payMob" placeholder="bKash/Nagad Payment No" class="input-box mt-0.5 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">Application / User ID</label>
+                <input type="text" id="${u.key}_id" oninput="updateUniBadge('${u.key}')" placeholder="User ID / Roll" class="input-box mt-0.5 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">Password / PIN</label>
+                <input type="text" id="${u.key}_pass" placeholder="Password" class="input-box mt-0.5 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">নোট / মন্তব্য</label>
+                <input type="text" id="${u.key}_note" placeholder="যেমন: Paid / Centre" class="input-box mt-0.5">
+              </div>
+            </div>
+
+            <!-- স্মার্ট ডকুমেন্ট আপলোড -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="file-badge" class="w-4 h-4 text-sky-600"></i> ${u.short}-এর অ্যাডমিট কার্ড, স্লিপ বা পিডিএফ আপলোড
+                </p>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+                  <input type="checkbox" id="${u.key}_privateFile" class="accent-sky-600 rounded">
+                  <span>ড্রাইভে প্রাইভেট রাখুন</span>
+                </label>
+              </div>
+
+              <div id="${u.key}_docSuggestions" class="flex flex-wrap gap-1.5"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="${u.key}_docLabel" placeholder="ফাইলের নাম (উপর থেকে সিলেক্ট করুন বা লিখুন)" class="input-box text-xs">
+                <input type="file" id="${u.key}_docFile" accept=".pdf,image/*" class="text-xs file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-1">
+                <button type="button" id="${u.key}_uploadBtn" onclick="uploadUniDocument('${u.key}', '${u.short}')" class="bg-slate-800 dark:bg-sky-600 hover:opacity-90 text-white text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-1">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> আপলোড করুন
+                </button>
+              </div>
+              <div id="${u.key}_docsList" class="space-y-1.5 pt-1"></div>
+            </div>
+          </div>
+        </details>
+      `;
+      renderDocSuggestions(u.key, u.short);
+    });
+
+    function toggleUniUnit(uniKey, uniShort, unit) {
+      if (!uniUnitsMap[uniKey]) uniUnitsMap[uniKey] = [];
+      const idx = uniUnitsMap[uniKey].indexOf(unit);
+      if (idx === -1) uniUnitsMap[uniKey].push(unit);
+      else uniUnitsMap[uniKey].splice(idx, 1);
+      refreshUnitButtonsUI(uniKey, uniShort);
+      updateUniBadge(uniKey);
+    }
+
+    function refreshUnitButtonsUI(uniKey, uniShort) {
+      const selected = uniUnitsMap[uniKey] || [];
+      AVAILABLE_UNITS.forEach(unit => {
+        const btn = document.getElementById(`unitBtn_${uniKey}_${unit}`);
+        if (!btn) return;
+        btn.className = selected.includes(unit)
+          ? "px-3 py-1 rounded-lg text-xs font-bold border border-sky-600 bg-sky-600 text-white shadow-xs transition"
+          : "px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 transition";
+      });
+      const summaryEl = document.getElementById(`unitSummary_${uniKey}`);
+      if (summaryEl) summaryEl.innerText = selected.length ? `[Unit: ${selected.join(", ")}]` : "";
+      renderDocSuggestions(uniKey, uniShort);
+    }
+
+    function renderDocSuggestions(uniKey, uniShort) {
+      const container = document.getElementById(`${uniKey}_docSuggestions`);
+      if (!container) return;
+      const selectedUnits = uniUnitsMap[uniKey] || [];
+      const suggestions = [`${uniShort} Admission Form`, `${uniShort} Admit Card`, `${uniShort} Payment Slip`];
+      selectedUnits.forEach(unit => {
+        suggestions.push(`${uniShort} ${unit} Unit Admit Card`);
+        suggestions.push(`${uniShort} ${unit} Unit Payment Slip`);
+      });
+      container.innerHTML = suggestions.map(label => `
+        <button type="button" onclick="document.getElementById('${uniKey}_docLabel').value='${label}'"
+          class="text-[11px] bg-white dark:bg-slate-900 hover:bg-sky-50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+          + ${label}
+        </button>
+      `).join("");
+    }
+
+    // ==================== অটো-ফিল ও ডুপ্লিকেট চেক ====================
+    function syncDefaultNumbers() {
+      const defMob = document.getElementById("defaultMobileInput").value.trim();
+      const defPay = document.getElementById("defaultPayInput").value.trim();
+      CORE_UNIS.forEach(u => {
+        const appEl = document.getElementById(`${u.key}_applied`);
+        const otpEl = document.getElementById(`${u.key}_otp`);
+        const payEl = document.getElementById(`${u.key}_payMob`);
+        if (defMob && (!appEl.value || appEl.dataset.auto === "1")) { appEl.value = defMob; appEl.dataset.auto = "1"; }
+        if (defMob && (!otpEl.value || otpEl.dataset.auto === "1")) { otpEl.value = defMob; otpEl.dataset.auto = "1"; }
+        if (defPay && (!payEl.value || payEl.dataset.auto === "1")) { payEl.value = defPay; payEl.dataset.auto = "1"; }
+      });
+    }
+
+    function autoFillSingleUni(uniKey) {
+      const defMob = document.getElementById("defaultMobileInput").value.trim();
+      const defPay = document.getElementById("defaultPayInput").value.trim();
+      const appEl = document.getElementById(`${uniKey}_applied`);
+      const otpEl = document.getElementById(`${uniKey}_otp`);
+      const payEl = document.getElementById(`${uniKey}_payMob`);
+      if (defMob && !appEl.value) { appEl.value = defMob; appEl.dataset.auto = "1"; }
+      if (defMob && !otpEl.value) { otpEl.value = defMob; otpEl.dataset.auto = "1"; }
+      if (defPay && !payEl.value) { payEl.value = defPay; payEl.dataset.auto = "1"; }
+    }
+
+    function applyDefaultsToAllUnis(notify) {
+      const defMob = document.getElementById("defaultMobileInput").value.trim();
+      const defPay = document.getElementById("defaultPayInput").value.trim();
+      if (!defMob && !defPay) { alert("আগে উপরে ব্যক্তিগত মোবাইল বা ডিফল্ট পেমেন্ট নাম্বার লিখুন!"); return; }
+      CORE_UNIS.forEach(u => {
+        if (defMob) {
+          document.getElementById(`${u.key}_applied`).value = defMob;
+          document.getElementById(`${u.key}_otp`).value = defMob;
+        }
+        if (defPay) document.getElementById(`${u.key}_payMob`).value = defPay;
+      });
+      if (notify) showToast("সব বিশ্ববিদ্যালয়ে মোবাইল ও পেমেন্ট নাম্বার বসানো হয়েছে!");
+    }
+
+    function checkDuplicateLive() {
+      const editId = document.getElementById("editStudentId").value.trim();
+      const name = document.querySelector('[name="name"]').value.trim().toLowerCase();
+      const hsc = document.querySelector('[name="hscRoll"]').value.trim();
+      const ssc = document.querySelector('[name="sscRoll"]').value.trim();
+      const box = document.getElementById("duplicateWarningBox");
+      const txt = document.getElementById("duplicateWarningText");
+
+      const match = allStudents.find(s => {
+        const c = s.cols;
+        if (editId && c[0] === editId) return false;
+        if (hsc && c[5] === hsc) return true;
+        if (ssc && c[6] === ssc) return true;
+        if (name.length >= 4 && c[1].toLowerCase() === name) return true;
+        return false;
+      });
+
+      if (match) {
+        txt.innerText = `সতর্কতা: "${match.cols[1]}" (ID: #${match.cols[0]}, HSC: ${match.cols[5] || "-"}) নামে ইতিমধ্যে একটি রেকর্ড রয়েছে!`;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function updateUniBadge(key) {
+      const id = document.getElementById(`${key}_id`).value;
+      const unitsCount = (uniUnitsMap[key] || []).length;
+      const docsCount = (uniDocsMap[key] || []).length;
+      const badge = document.getElementById(`status_${key}`);
+      if (id || unitsCount > 0 || docsCount > 0) {
+        badge.innerText = `সক্রিয় ✓ ${docsCount ? `(${docsCount} ফাইল)` : ""}`;
+        badge.className = "text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0";
+      } else {
+        badge.innerText = "খালি";
+        badge.className = "text-[11px] text-slate-400 shrink-0";
+      }
+    }
+
+    async function uploadUniDocument(uniKey, uniShortName) {
+      const fileInput = document.getElementById(`${uniKey}_docFile`);
+      const labelInput = document.getElementById(`${uniKey}_docLabel`);
+      const isPrivate = document.getElementById(`${uniKey}_privateFile`).checked;
+      const btn = document.getElementById(`${uniKey}_uploadBtn`);
+      const studentName = document.querySelector('[name="name"]').value.trim();
+
+      if (!studentName) { alert("ডকুমেন্ট আপলোড করার আগে উপরে শিক্ষার্থীর নাম লিখুন!"); return; }
+      if (!fileInput.files.length) { alert("একটি পিডিএফ বা ছবি নির্বাচন করুন।"); return; }
+
+      const file = fileInput.files[0];
+      const docLabel = labelInput.value.trim() || `${uniShortName} - ${file.name}`;
+      btn.disabled = true;
+      btn.innerText = "আপলোড হচ্ছে...";
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result.split(",")[1];
+        try {
+          const result = await apiPost({
+            action: "uploadFile",
+            pin: sessionStorage.getItem("adm_hub_admin_pin"),
+            studentName,
+            uniName: uniShortName,
+            docLabel,
+            fileName: file.name,
+            mimeType: file.type,
+            privateFile: isPrivate,
+            base64Data
+          });
+          if (result.status === "success") {
+            if (!uniDocsMap[uniKey]) uniDocsMap[uniKey] = [];
+            uniDocsMap[uniKey].push({
+              fileId: result.fileId,
+              label: result.label,
+              viewUrl: result.viewUrl,
+              previewUrl: result.previewUrl,
+              downloadUrl: result.downloadUrl
+            });
+            renderUniDocsList(uniKey);
+            updateUniBadge(uniKey);
+            fileInput.value = "";
+            labelInput.value = "";
+            showToast(`${uniShortName}-এর ফাইল সেভ হয়েছে!`);
+          } else {
+            alert("আপলোড ব্যর্থ: " + result.message);
+          }
+        } catch (err) {
+          alert("ফাইল আপলোডে সমস্যা হয়েছে।");
+        }
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="upload" class="w-3.5 h-3.5"></i> আপলোড করুন`;
+        lucide.createIcons();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderUniDocsList(uniKey) {
+      const container = document.getElementById(`${uniKey}_docsList`);
+      const docs = uniDocsMap[uniKey] || [];
+      container.innerHTML = docs.map((d, idx) => `
+        <div class="flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-3 py-1.5 rounded-lg text-xs">
+          <a href="${d.viewUrl}" target="_blank" class="font-semibold text-indigo-800 dark:text-indigo-300 underline truncate pr-2">📄 ${d.label}</a>
+          <button type="button" onclick="uniDocsMap['${uniKey}'].splice(${idx}, 1); renderUniDocsList('${uniKey}'); updateUniBadge('${uniKey}');" class="text-rose-600 font-bold shrink-0">মুছুন</button>
+        </div>
+      `).join("");
+    }
+
+    // ==================== অ্যাডমিন লগইন ও ডাটা লোড ====================
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const btn = document.getElementById("adminLoginBtn");
+      const err = document.getElementById("adminLoginError");
+      err.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "যাচাই করা হচ্ছে...";
+
+      try {
+        const data = await apiPost({ action: "verify", pin });
+        if (data.status === "success") {
+          sessionStorage.setItem("adm_hub_admin_pin", pin);
+          unlockAdminApp();
+        } else {
+          err.innerText = data.message || "ভুল অ্যাডমিন পিন!";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "সার্ভার সংযোগ ব্যর্থ! SCRIPT_URL ঠিক আছে কিনা দেখুন।";
+        err.classList.remove("hidden");
+      }
+      btn.disabled = false;
+      btn.innerHTML = `<span>ড্যাশবোর্ড আনলক করুন</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    });
+
+    function unlockAdminApp() {
+      document.getElementById("adminLoginGate").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      fetchStudents(false, false);
+      loadSystemSettings();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("adm_hub_admin_pin");
+      location.reload();
+    }
+
+    async function refreshAllData() {
+      await Promise.all([fetchStudents(true, true), loadSystemSettings()]);
+    }
+
+    async function loadSystemSettings() {
+      try {
+        const res = await apiPost({ action: "getSettings", pin: sessionStorage.getItem("adm_hub_admin_pin") });
+        if (res.status === "success" && res.settings) {
+          appSettings = res.settings;
+          renderQuickUniLinksBar();
+        }
+      } catch (e) {}
+    }
+
+    async function fetchStudents(notify, force) {
+      const pin = sessionStorage.getItem("adm_hub_admin_pin");
+      const grid = document.getElementById("studentsGrid");
+      grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-500">ড্যাশবোর্ড লোড হচ্ছে...</div>`;
+
+      try {
+        const json = await apiPost({ action: "getData", pin, force: Boolean(force) });
+        if (json.status === "unauthorized" || json.status === "locked") {
+          logoutAdmin();
+          return;
+        }
+        rawSheetRows = json.data || [];
+        allStudents = rawSheetRows.slice(1).map((r, idx) => ({ rowIndex: idx + 2, cols: r }));
+        updateDashboardStats();
+        renderStudentGrid();
+        if (notify) showToast("সব তথ্য আপডেট করা হয়েছে");
+      } catch (e) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-rose-500">তথ্য লোড করতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    function setListTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabActiveBtn").className = tab === "Active"
+        ? "px-3 py-1.5 rounded-lg font-bold bg-sky-600 text-white"
+        : "px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+      document.getElementById("tabTrashBtn").className = tab === "Trashed"
+        ? "px-3 py-1.5 rounded-lg font-bold bg-rose-600 text-white"
+        : "px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+      document.getElementById("trashActionsBar").classList.toggle("hidden", tab !== "Trashed");
+      renderStudentGrid();
+    }
+
+    function updateDashboardStats() {
+      const activeList = allStudents.filter(s => (s.cols[50] || "Active").trim() !== "Trashed");
+      const trashedList = allStudents.filter(s => (s.cols[50] || "").trim() === "Trashed");
+
+      document.getElementById("countActive").innerText = activeList.length;
+      document.getElementById("countTrashed").innerText = trashedList.length;
+
+      let totalApps = 0;
+      let totalDocs = 0;
+      let totalShared = 0;
+      const uniCounts = {};
+      CORE_UNIS.forEach(u => uniCounts[u.key] = 0);
+
+      activeList.forEach(s => {
+        const c = s.cols;
+        if ((c[48] || "").trim() && (c[49] || "").trim()) totalShared++;
+        let rich = {};
+        try { rich = JSON.parse(c[46] || "{}"); } catch (e) {}
+
+        CORE_UNIS.forEach((u, i) => {
+          const base = 10 + i * 4;
+          const uObj = rich[u.key] || {};
+          if (c[base + 2] || uObj.id || (uObj.units && uObj.units.length)) {
+            totalApps++;
+            uniCounts[u.key]++;
+          }
+          if (uObj.docs) totalDocs += uObj.docs.length;
+        });
+
+        try {
+          const extras = JSON.parse(c[47] || "[]");
+          totalApps += extras.length;
+          extras.forEach(ex => { if (ex.docs) totalDocs += ex.docs.length; });
+        } catch (e) {}
+      });
+
+      document.getElementById("statStudents").innerText = activeList.length;
+      document.getElementById("statApps").innerText = totalApps;
+      document.getElementById("statDocs").innerText = totalDocs;
+      document.getElementById("statShared").innerText = totalShared;
+
+      // অ্যানালিটিক্স বার চার্ট রেন্ডার
+      const maxVal = Math.max(1, ...Object.values(uniCounts));
+      document.getElementById("uniChartBars").innerHTML = CORE_UNIS.map(u => {
+        const cnt = uniCounts[u.key] || 0;
+        const pct = Math.round((cnt / maxVal) * 100);
+        return `
+          <div class="flex items-center gap-2.5">
+            <span class="w-14 font-bold text-slate-600 dark:text-slate-300 shrink-0">${u.short}</span>
+            <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="${u.bar} h-full rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <span class="w-6 text-right font-mono font-bold text-slate-700 dark:text-slate-300">${cnt}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuickUniLinksBar() {
+      const box = document.getElementById("quickUniLinksBox");
+      const links = appSettings.uniLinks || {};
+      const chips = [];
+
+      CORE_UNIS.forEach(u => {
+        const l = links[u.key] || {};
+        const url = l.apply || l.admit || l.info;
+        if (url) {
+          chips.push(`
+            <a href="${url}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-sky-500 transition">
+              <span>${u.short}</span>
+              <i data-lucide="external-link" class="w-3 h-3 text-sky-600"></i>
+            </a>
+          `);
+        }
+      });
+
+      box.innerHTML = chips.length
+        ? chips.join("")
+        : `<p class="text-xs text-slate-400">এখনো কোনো বিশ্ববিদ্যালয়ের ওয়েবসাইট লিংক সেট করা হয়নি। ডানপাশের "+ লিংক সেট করুন" বাটনে ক্লিক করে যোগ করুন।</p>`;
+      lucide.createIcons();
+    }
+
+    function renderStudentGrid() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const uniFilter = document.getElementById("uniFilter").value;
+      const grid = document.getElementById("studentsGrid");
+
+      const filtered = allStudents.filter(s => {
+        const c = s.cols;
+        const st = (c[50] || "Active").trim() === "Trashed" ? "Trashed" : "Active";
+        if (st !== currentTab) return false;
+        if (!c.slice(0, 48).join(" ").toLowerCase().includes(q)) return false;
+        if (!uniFilter) return true;
+        const uniIdx = CORE_UNIS.findIndex(u => u.short === uniFilter);
+        if (uniIdx === -1) return true;
+        const base = 10 + uniIdx * 4;
+        return Boolean(c[base] || c[base + 2]);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">কোনো শিক্ষার্থী পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.slice().reverse().map(s => {
+        const c = s.cols;
+        let rich = {};
+        try { rich = JSON.parse(c[46] || "{}"); } catch (e) {}
+
+        const appliedBadges = [];
+        let docCount = 0;
+
+        CORE_UNIS.forEach((u, i) => {
+          const base = 10 + i * 4;
+          const uObj = rich[u.key] || {};
+          const unitsTxt = (uObj.units && uObj.units.length) ? ` (${uObj.units.join(",")})` : "";
+          if (c[base + 2] || uObj.id || (uObj.units && uObj.units.length) || (uObj.docs && uObj.docs.length)) {
+            appliedBadges.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${u.badge}">${u.short}${unitsTxt}</span>`);
+          }
+          if (uObj.docs) docCount += uObj.docs.length;
+        });
+
+        try {
+          const extras = JSON.parse(c[47] || "[]");
+          extras.forEach(ex => {
+            if (ex.uniName) appliedBadges.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">${ex.uniName}</span>`);
+            if (ex.docs) docCount += ex.docs.length;
+          });
+        } catch (e) {}
+
+        const hasAccess = Boolean((c[48] || "").trim() && (c[49] || "").trim());
+        const isTrashView = currentTab === "Trashed";
+
+        if (isTrashView) {
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-rose-200 dark:border-rose-900/60 shadow-xs flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="bg-rose-100 text-rose-800 text-xs font-bold px-2 py-0.5 rounded-lg">#${c[0]}</span>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white truncate">${c[1]}</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">ট্র্যাশে পাঠানো হয়েছে: ${c[51] || "-"}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="restoreStudentById('${c[0]}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">পুনরুদ্ধার (Restore)</button>
+                <button onclick="purgeStudentById('${c[0]}')" class="px-3 py-2 bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs font-bold rounded-xl">স্থায়ীভাবে মুছুন</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div onclick="openStudentProfile('${c[0]}')"
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-sky-400 dark:hover:border-sky-600 transition cursor-pointer flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold px-2 py-0.5 rounded-lg shrink-0">#${c[0]}</span>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white truncate">${c[1]}</h3>
+                </div>
+                ${hasAccess
+                  ? `<span title="শেয়ার এক্সেস সক্রিয়" class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full shrink-0"><i data-lucide="shield-check" class="w-3 h-3"></i> শেয়ার্ড</span>`
+                  : `<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>`}
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">HSC: <b class="text-slate-700 dark:text-slate-200 font-mono">${c[5] || "-"}</b> • SSC: <b class="text-slate-700 dark:text-slate-200 font-mono">${c[6] || "-"}</b></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">মোবাইল: <b class="text-slate-700 dark:text-slate-200 font-mono">${c[8] || "-"}</b></p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex flex-wrap gap-1">
+                ${appliedBadges.length ? appliedBadges.join("") : `<span class="text-[11px] text-slate-400">এখনো কোনো আবেদন যোগ হয়নি</span>`}
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>📄 ফাইল: <b>${docCount}টি</b></span>
+                <span class="text-sky-600 dark:text-sky-400 font-semibold">বিস্তারিত →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== প্রোফাইল ভিউ বিল্ডার ====================
+    function buildStudentProfileHTML(c, isReadOnlyStudent, linksMap) {
+      let rich = {};
+      try { rich = JSON.parse(c[46] || "{}"); } catch (e) {}
+      const uLinks = linksMap || appSettings.uniLinks || {};
+
+      let unisHtml = "";
+      CORE_UNIS.forEach((u, i) => {
+        const base = 10 + i * 4;
+        const uObj = rich[u.key] || {};
+        const applied = uObj.applied || c[base] || "";
+        const otp = uObj.otp || "";
+        const payMob = uObj.payMob || "";
+        const appId = uObj.id || c[base + 2] || "";
+        const pass = uObj.pass || c[base + 3] || "";
+        const note = uObj.note || "";
+        const units = uObj.units || [];
+        const docs = uObj.docs || [];
+        const linkObj = uLinks[u.key] || {};
+        const directUrl = linkObj.apply || linkObj.admit || linkObj.info || "";
+
+        if (appId || pass || note || units.length > 0 || docs.length > 0) {
+          const unitChips = units.map(un => `<span class="bg-sky-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">Unit ${un}</span>`).join("");
+
+          const docsBadges = docs.map(d => `
+            <button onclick='openDocPreview(${JSON.stringify(d)})'
+              class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${d.label}
+            </button>
+          `).join("");
+
+          unisHtml += `
+            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-200 dark:border-slate-700 pb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold ${u.badge}">${u.short}</span>
+                  <span class="font-bold text-slate-900 dark:text-white text-sm">${u.name}</span>
+                  ${unitChips}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${note ? `<span class="text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 px-2.5 py-0.5 rounded-full">${note}</span>` : ""}
+                  ${directUrl ? `<a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="no-print inline-flex items-center gap-1 text-[11px] font-bold bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg">পোর্টাল লিংক <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ""}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span class="text-[10px] text-slate-400 block">আবেদনের মোবাইল</span>
+                  <b class="font-mono text-slate-800 dark:text-slate-200">${applied || "-"}</b>
+                </div>
+                <div class="bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span class="text-[10px] text-slate-400 block">ওটিপি (OTP) মোবাইল</span>
+                  <b class="font-mono text-slate-800 dark:text-slate-200">${otp || "-"}</b>
+                </div>
+                <div class="bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <span class="text-[10px] text-slate-400 block">পেমেন্ট নাম্বার</span>
+                  <b class="font-mono text-pink-700 dark:text-pink-400">${payMob || "-"}</b>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] uppercase text-slate-400 block">Application / User ID</span>
+                    <span class="font-mono font-bold text-sky-800 dark:text-sky-400 text-xs md:text-sm">${appId || "-"}</span>
+                  </div>
+                  ${appId ? `<button onclick="copyText('${appId}', '${u.short} ID')" class="no-print p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300" title="ID কপি"><i data-lucide="copy" class="w-4 h-4"></i></button>` : ""}
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] uppercase text-slate-400 block">Password / PIN</span>
+                    <span class="font-mono font-bold text-rose-700 dark:text-rose-400 text-xs md:text-sm">${pass || "-"}</span>
+                  </div>
+                  ${pass && pass !== "••••••" ? `<button onclick="copyText('${pass}', '${u.short} Password')" class="no-print p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300" title="Password কপি"><i data-lucide="copy" class="w-4 h-4"></i></button>` : ""}
+                </div>
+              </div>
+
+              ${docs.length ? `<div class="pt-1 flex flex-wrap gap-2">${docsBadges}</div>` : ""}
+            </div>
+          `;
+        }
+      });
+
+      let extras = [];
+      try { extras = JSON.parse(c[47] || "[]"); } catch (e) {}
+      extras.forEach(ex => {
+        const docs = ex.docs || [];
+        const docsBadges = docs.map(d => `
+          <button onclick='openDocPreview(${JSON.stringify(d)})'
+            class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${d.label}
+          </button>
+        `).join("");
+
+        unisHtml += `
+          <div class="border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 bg-amber-50/50 dark:bg-amber-950/20 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-amber-950 dark:text-amber-300 text-sm">${ex.uniName || "অতিরিক্ত বিশ্ববিদ্যালয়"} ${ex.units ? `(Unit: ${ex.units})` : ""}</span>
+              ${ex.note ? `<span class="text-xs font-semibold bg-amber-100 dark:bg-amber-900 text-amber-900 dark:text-amber-200 px-2.5 py-0.5 rounded-full">${ex.note}</span>` : ""}
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Applied: <b>${ex.applied || "-"}</b> • OTP: <b>${ex.otp || "-"}</b> • Payment: <b class="text-pink-700 dark:text-pink-400">${ex.payMob || "-"}</b></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="font-mono font-bold text-xs">ID: ${ex.id || "-"}</span>
+                ${ex.id ? `<button onclick="copyText('${ex.id}', 'ID')" class="no-print p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ""}
+              </div>
+              <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="font-mono font-bold text-rose-700 dark:text-rose-400 text-xs">Pass: ${ex.pass || "-"}</span>
+                ${ex.pass && ex.pass !== "••••••" ? `<button onclick="copyText('${ex.pass}', 'Password')" class="no-print p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ""}
+              </div>
+            </div>
+            ${docs.length ? `<div class="pt-1 flex flex-wrap gap-2">${docsBadges}</div>` : ""}
+          </div>
+        `;
+      });
+
+      const unappliedList = CORE_UNIS.filter(u => {
+        const uObj = rich[u.key] || {};
+        const appId = uObj.id || c[u.base + 2] || "";
+        const pass = uObj.pass || c[u.base + 3] || "";
+        const note = uObj.note || "";
+        const units = uObj.units || [];
+        const docs = uObj.docs || [];
+        return !(appId || pass || note || units.length > 0 || docs.length > 0);
+      });
+      const unappliedUnisHtml = unappliedList.length ? `
+        <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i> আবেদন করা হয়নি এমন বিশ্ববিদ্যালয়সমূহ
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${unappliedList.map(u => {
+              const linkObj = uLinks[u.key] || {};
+              const link = linkObj.apply || linkObj.admit || linkObj.info || "";
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(u.name)} (${escapeHtml(u.short)})</span>
+                  ${link
+                    ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="no-print text-[11px] font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2.5 py-1 rounded-lg hover:bg-sky-100 flex items-center gap-1 shrink-0">আবেদন পোর্টাল <i data-lucide="external-link" class="w-3 h-3"></i></a>`
+                    : `<span class="text-[10px] text-slate-400">লিংক সেট নেই</span>`}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      let adminAccessBox = "";
+      if (!isReadOnlyStudent) {
+        const savedKey = (c[48] || "").trim();
+        const savedToken = (c[49] || "").trim();
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullShareUrl = savedToken ? `${baseUrl}?portal=${encodeURIComponent(savedToken)}` : "";
+        let pSet = { showPasswords: true, fileLinkEnabled: false, fileToken: "", fileKey: "" };
+        try { pSet = Object.assign(pSet, JSON.parse(c[52] || "{}")); } catch (e) {}
+        const fullFileUrl = pSet.fileToken ? `${baseUrl}?files=${encodeURIComponent(pSet.fileToken)}` : "";
+
+        adminAccessBox = `
+          <div class="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl p-4 space-y-2.5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5 flex-wrap">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> পোর্টাল এক্সেস
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${pSet.showPasswords !== false ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'}">
+                  ${pSet.showPasswords !== false ? "পাসওয়ার্ড দৃশ্যমান" : "পাসওয়ার্ড লুকানো"}
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${pSet.fileLinkEnabled ? 'bg-sky-200 text-sky-900' : 'bg-slate-200 text-slate-700'}">
+                  ফাইল লিংক: ${pSet.fileLinkEnabled ? "চালু (ON)" : "বন্ধ (OFF)"}
+                </span>
+              </span>
+              <button onclick="openShareConfigModal()" class="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg hover:bg-emerald-700">
+                ${savedToken ? "সেটিংস / পরিবর্তন" : "+ লিংক তৈরি করুন"}
+              </button>
+            </div>
+            ${savedToken ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] text-slate-400 block">স্টুডেন্ট পোর্টাল লিংক</span>
+                    <span class="font-mono text-slate-700 dark:text-slate-300 truncate block">${fullShareUrl}</span>
+                  </div>
+                  <button onclick="copyText('${fullShareUrl}', 'পোর্টাল লিংক')" class="p-1.5 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-lg shrink-0"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">পোর্টাল সিক্রেট কী</span>
+                    <span class="font-mono font-bold text-emerald-900 dark:text-emerald-400">${savedKey}</span>
+                  </div>
+                  <button onclick="copyText('${savedKey}', 'সিক্রেট কী')" class="p-1.5 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-lg shrink-0"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            ` : `<p class="text-xs text-emerald-800 dark:text-emerald-400">এই শিক্ষার্থীর জন্য এখনো শেয়ার লিংক তৈরি করা হয়নি।</p>`}
+            ${fullFileUrl ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-emerald-200/60 dark:border-emerald-800/50">
+                <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] text-sky-600 dark:text-sky-400 block">ফাইল পোর্টাল লিংক (দোকান/প্রিন্ট)</span>
+                    <span class="font-mono text-slate-700 dark:text-slate-300 truncate block">${fullFileUrl}</span>
+                  </div>
+                  <button onclick="copyText('${fullFileUrl}', 'ফাইল লিংক')" class="p-1.5 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg shrink-0"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] text-sky-600 dark:text-sky-400 block">ফাইল পাসওয়ার্ড</span>
+                    <span class="font-mono font-bold text-sky-900 dark:text-sky-300">${escapeHtml(pSet.fileKey || '-')}</span>
+                  </div>
+                  ${pSet.fileKey ? `<button onclick="copyText('${escapeHtml(pSet.fileKey)}', 'ফাইল পাসওয়ার্ড')" class="p-1.5 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg shrink-0"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ""}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      return `
+        ${adminAccessBox}
+        <div class="bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/60 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-sky-100 dark:border-sky-900 pb-2">
+            <h4 class="font-bold text-sky-950 dark:text-sky-200 text-base">${c[1]}</h4>
+            <span class="text-xs font-bold bg-sky-600 text-white px-2.5 py-0.5 rounded-lg">ID: #${c[0]}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div><span class="text-slate-500 block">বাবার নাম</span><b class="text-slate-800 dark:text-slate-200">${c[2] || "-"}</b></div>
+            <div><span class="text-slate-500 block">মায়ের নাম</span><b class="text-slate-800 dark:text-slate-200">${c[3] || "-"}</b></div>
+            <div><span class="text-slate-500 block">জন্মতারিখ</span><b class="text-slate-800 dark:text-slate-200">${c[4] || "-"}</b></div>
+            <div class="cursor-pointer" onclick="copyText('${c[5]}', 'HSC Roll')"><span class="text-slate-500 block">HSC রোল 📋</span><b class="font-mono">${c[5] || "-"}</b></div>
+            <div class="cursor-pointer" onclick="copyText('${c[6]}', 'SSC Roll')"><span class="text-slate-500 block">SSC রোল 📋</span><b class="font-mono">${c[6] || "-"}</b></div>
+            <div class="cursor-pointer" onclick="copyText('${c[7]}', 'Reg No')"><span class="text-slate-500 block">রেজিস্ট্রেশন নং 📋</span><b class="font-mono">${c[7] || "-"}</b></div>
+            <div class="cursor-pointer" onclick="copyText('${c[8]}', 'Mobile')"><span class="text-slate-500 block">ব্যক্তিগত মোবাইল 📋</span><b class="text-emerald-700 dark:text-emerald-400 font-mono">${c[8] || "-"}</b></div>
+            <div class="cursor-pointer" onclick="copyText('${c[9]}', 'Payment No')"><span class="text-slate-500 block">ডিফল্ট পেমেন্ট নং 📋</span><b class="text-pink-700 dark:text-pink-400 font-mono">${c[9] || "-"}</b></div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white text-base">বিশ্ববিদ্যালয়সমূহের আবেদন ও ডকুমেন্ট</h4>
+          ${unisHtml || `<p class="text-xs text-slate-400">কোনো বিশ্ববিদ্যালয়ের তথ্য যোগ করা হয়নি।</p>`}
+          ${unappliedUnisHtml}
+        </div>
+      `;
+    }
+
+    function openStudentProfile(studentId) {
+      const student = allStudents.find(s => s.cols[0] === studentId);
+      if (!student) return;
+      activeProfileStudent = student;
+      const c = student.cols;
+
+      document.getElementById("modalStudentBadge").innerText = `#${c[0]}`;
+      document.getElementById("modalStudentTitle").innerText = c[1];
+      document.getElementById("modalEditBtn").onclick = () => {
+        closeProfileModal();
+        loadStudentForEdit(c[0]);
+      };
+
+      const profileBody = buildStudentProfileHTML(c, false, appSettings.uniLinks);
+      const deleteFooter = `
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end no-print">
+          <button onclick="trashStudentRecord('${c[0]}')" class="text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-3 py-2 rounded-xl font-semibold flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ট্র্যাশে পাঠান
+          </button>
+        </div>
+      `;
+
+      document.getElementById("printableArea").innerHTML = profileBody + deleteFooter;
+      document.getElementById("profileModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.add("hidden");
+    }
+
+    function copyFullStudentSummary() {
+      if (!activeProfileStudent) return;
+      const c = activeProfileStudent.cols;
+      const text = `🎓 শিক্ষার্থী: ${c[1]} (#${c[0]})\nবাবা: ${c[2] || "-"} | মা: ${c[3] || "-"}\nজন্মতারিখ: ${c[4] || "-"}\nHSC: ${c[5] || "-"} | SSC: ${c[6] || "-"} | Reg: ${c[7] || "-"}\nমোবাইল: ${c[8] || "-"}`;
+      copyText(text, "সম্পূর্ণ তথ্য");
+    }
+
+    // ==================== শেয়ার কনফিগারেশন ও পাসওয়ার্ড হাইড/শো ====================
+    function openShareConfigModal() {
+      if (!activeProfileStudent) return;
+      const c = activeProfileStudent.cols;
+      document.getElementById("shareStudentNameLabel").innerText = `${c[1]} (ID: #${c[0]})`;
+
+      let existingKey = (c[48] || "").trim();
+      let existingToken = (c[49] || "").trim();
+      if (!existingKey) existingKey = generateStrongPassword(10);
+      if (!existingToken) existingToken = generateSecureToken(28);
+
+      let pSet = { showPasswords: true, fileLinkEnabled: false, fileToken: "", fileKey: "" };
+      try { pSet = Object.assign(pSet, JSON.parse(c[52] || "{}")); } catch (e) {}
+
+      const fileToken = (pSet.fileToken || "").trim() || generateSecureToken(24);
+      const fileKey = (pSet.fileKey || "").trim() || generateStrongPassword(6);
+
+      document.getElementById("shareKeyInput").value = existingKey;
+      document.getElementById("showPasswordsToggle").checked = pSet.showPasswords !== false;
+      document.getElementById("fileLinkEnabledToggle").checked = pSet.fileLinkEnabled === true;
+      document.getElementById("fileKeyInput").value = fileKey;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById("generatedShareUrl").value = `${baseUrl}?portal=${encodeURIComponent(existingToken)}`;
+      document.getElementById("generatedFileUrl").value = `${baseUrl}?files=${encodeURIComponent(fileToken)}`;
+      toggleFileLinkFields();
+      document.getElementById("shareConfigModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function toggleFileLinkFields() {
+      const enabled = document.getElementById("fileLinkEnabledToggle").checked;
+      const box = document.getElementById("fileLinkFieldsBox");
+      if (box) box.style.opacity = enabled ? "1" : "0.55";
+    }
+
+    function regenerateFileCredentials() {
+      const newFileKey = generateStrongPassword(6);
+      const newFileToken = generateSecureToken(24);
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById("fileKeyInput").value = newFileKey;
+      document.getElementById("generatedFileUrl").value = `${baseUrl}?files=${encodeURIComponent(newFileToken)}`;
+      showToast("নতুন ফাইল লিংক ও পাসওয়ার্ড তৈরি হয়েছে (সেভ করুন)");
+    }
+
+    function closeShareConfigModal() {
+      document.getElementById("shareConfigModal").classList.add("hidden");
+    }
+
+    function regenerateAccessCredentials() {
+      const newKey = generateStrongPassword(10);
+      const newToken = generateSecureToken(28);
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById("shareKeyInput").value = newKey;
+      document.getElementById("generatedShareUrl").value = `${baseUrl}?portal=${encodeURIComponent(newToken)}`;
+      showToast("নতুন লিংক ও পাসওয়ার্ড তৈরি হয়েছে (সেভ করুন)");
+    }
+
+    async function saveAndCopyShareInfo(openWa) {
+      if (!activeProfileStudent) return;
+      const shareKey = document.getElementById("shareKeyInput").value.trim();
+      const shareUrl = document.getElementById("generatedShareUrl").value;
+      const showPasswords = document.getElementById("showPasswordsToggle").checked;
+      const portalToken = new URL(shareUrl).searchParams.get("portal") || "";
+
+      const fileLinkEnabled = document.getElementById("fileLinkEnabledToggle").checked;
+      const fileKey = document.getElementById("fileKeyInput").value.trim();
+      const fileUrl = document.getElementById("generatedFileUrl").value;
+      const fileToken = new URL(fileUrl).searchParams.get("files") || "";
+      const btn = document.getElementById("saveShareKeyBtn");
+
+      if (!shareKey || !portalToken) { alert("সিক্রেট কী ও লিংক সঠিক নয়!"); return; }
+
+      btn.disabled = true;
+      btn.innerText = "সেভ হচ্ছে...";
+
+      try {
+        const result = await apiPost({
+          action: "setStudentAccess",
+          pin: sessionStorage.getItem("adm_hub_admin_pin"),
+          studentId: activeProfileStudent.cols[0],
+          shareKey,
+          portalToken,
+          showPasswords,
+          fileLinkEnabled,
+          fileToken,
+          fileKey
+        });
+        if (result.status === "success") {
+          activeProfileStudent.cols[48] = shareKey;
+          activeProfileStudent.cols[49] = portalToken;
+          activeProfileStudent.cols[52] = JSON.stringify(result.portalSettings || { showPasswords, fileLinkEnabled, fileToken, fileKey });
+          updateDashboardStats();
+          renderStudentGrid();
+          openStudentProfile(activeProfileStudent.cols[0]);
+
+          const filePart = fileLinkEnabled
+            ? `\n\n🖨️ দোকানদারের জন্য প্রিন্ট/ফাইল লিংক (শুধুমাত্র ফাইল প্রিন্ট ও ডাউনলোড, কোনো পাসওয়ার্ড দেখা যাবে না):\n🔗 ফাইল লিংক: ${fileUrl}\n🔑 ফাইল পাসওয়ার্ড: ${fileKey}`
+            : "";
+          const msg = `🎓 ভর্তি আবেদন ও অ্যাডমিট কার্ড পোর্টাল\nস্বাগতম ${activeProfileStudent.cols[1]}!\n\n📌 তোমার ব্যক্তিগত পোর্টাল (সব তথ্য, পাসওয়ার্ড ও ডকুমেন্ট):\n🔗 পোর্টাল লিংক: ${shareUrl}\n🔑 সিক্রেট কী: ${shareKey}${filePart}`;
+          navigator.clipboard.writeText(msg);
+          showToast("সেভ হয়েছে এবং মেসেজ কপি হয়েছে!");
+          closeShareConfigModal();
+
+          if (openWa) {
+            const phone = formatBdPhone(activeProfileStudent.cols[8]);
+            const waUrl = phone
+              ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+              : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, "_blank");
+          }
+        } else {
+          alert("সেভ করতে সমস্যা হয়েছে: " + result.message);
+        }
+      } catch (e) {
+        alert("নেটওয়ার্ক সমস্যা হয়েছে।");
+      }
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="copy" class="w-4 h-4"></i> সেভ ও মেসেজ কপি`;
+      lucide.createIcons();
+    }
+
+    async function bulkGenerateAllMissing() {
+      const missing = allStudents
+        .filter(s => (s.cols[50] || "Active") !== "Trashed" && (!(s.cols[48] || "").trim() || !(s.cols[49] || "").trim()))
+        .map(s => s.cols[0]);
+      if (!missing.length) { showToast("সবার পোর্টাল লিংক ইতিমধ্যে তৈরি করা আছে!"); return; }
+      if (!confirm(`${missing.length} জন শিক্ষার্থীর পোর্টাল লিংক একসাথে তৈরি করবেন?`)) return;
+
+      const res = await apiPost({
+        action: "bulkGenerateAccess",
+        pin: sessionStorage.getItem("adm_hub_admin_pin"),
+        ids: missing,
+        force: false
+      });
+      if (res.status === "success") {
+        showToast(`${res.items.length} জনের পোর্টাল লিংক তৈরি হয়েছে!`);
+        fetchStudents(false, true);
+      }
+    }
+
+    // ==================== স্মার্ট মেসেজ কম্পোজার ====================
+    function openMessageComposer() {
+      if (!activeProfileStudent) return;
+      const c = activeProfileStudent.cols;
+      document.getElementById("msgStudentSub").innerText = `${c[1]} (${c[8] || "মোবাইল নেই"})`;
+
+      const templates = appSettings.templates || [];
+      selectedTemplateIdx = 0;
+      document.getElementById("msgTemplateChips").innerHTML = templates.map((t, idx) => `
+        <button type="button" onclick="selectMsgTemplate(${idx})" id="tplChip_${idx}"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${idx === 0 ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">
+          ${t.title}
+        </button>
+      `).join("");
+
+      applySelectedTemplate();
+      document.getElementById("messageModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeMessageModal() {
+      document.getElementById("messageModal").classList.add("hidden");
+    }
+
+    function selectMsgTemplate(idx) {
+      selectedTemplateIdx = idx;
+      const templates = appSettings.templates || [];
+      templates.forEach((_, i) => {
+        const el = document.getElementById(`tplChip_${i}`);
+        if (!el) return;
+        el.className = i === idx
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-teal-600 text-white border-teal-600"
+          : "px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+      });
+      applySelectedTemplate();
+    }
+
+    function onMsgUniChange() {
+      if (activeProfileStudent) {
+        const selectedUni = document.getElementById("msgUniSelect").value;
+        const unitInput = document.getElementById("msgUnitInput");
+        if (selectedUni) {
+          let rich = {};
+          try { rich = JSON.parse(activeProfileStudent.cols[46] || "{}"); } catch (e) {}
+          const uniObj = CORE_UNIS.find(u => u.short === selectedUni);
+          const uData = uniObj ? (rich[uniObj.key] || {}) : {};
+          if (Array.isArray(uData.units) && uData.units.length) {
+            unitInput.value = uData.units.join(", ");
+          } else if (uData.unit) {
+            unitInput.value = uData.unit;
+          } else {
+            unitInput.value = "";
+          }
+        } else {
+          unitInput.value = "";
+        }
+      }
+      applySelectedTemplate();
+    }
+
+    function applySelectedTemplate() {
+      if (!activeProfileStudent) return;
+      const c = activeProfileStudent.cols;
+      const templates = appSettings.templates || [];
+      const tpl = templates[selectedTemplateIdx] || { body: "" };
+      const uni = document.getElementById("msgUniSelect").value || "বিশ্ববিদ্যালয়";
+      const unit = document.getElementById("msgUnitInput").value.trim();
+
+      const token = (c[49] || "").trim();
+      const key = (c[48] || "").trim() || "(এখনো সেট করা হয়নি)";
+      const baseUrl = window.location.origin + window.location.pathname;
+      const link = token ? `${baseUrl}?portal=${encodeURIComponent(token)}` : baseUrl;
+
+      let pSet = { fileLinkEnabled: false, fileToken: "", fileKey: "" };
+      try { pSet = Object.assign(pSet, JSON.parse(c[52] || "{}")); } catch (e) {}
+      const fileLink = pSet.fileToken ? `${baseUrl}?files=${encodeURIComponent(pSet.fileToken)}` : "(ফাইল লিংক তৈরি করা হয়নি)";
+      const fileKey = pSet.fileKey || "(সেট করা হয়নি)";
+      const fileBlock = (pSet.fileLinkEnabled && pSet.fileToken)
+        ? `\n\n🖨️ দোকানদারের জন্য প্রিন্ট/ফাইল লিংক (শুধুমাত্র ফাইল প্রিন্ট ও ডাউনলোড, কোনো পাসওয়ার্ড দেখা যাবে না):\n🔗 ফাইল লিংক: ${fileLink}\n🔑 ফাইল পাসওয়ার্ড: ${fileKey}`
+        : "";
+
+      let text = tpl.body
+        .replace(/\{name\}/g, c[1] || "")
+        .replace(/\{id\}/g, c[0] || "")
+        .replace(/\{uni\}/g, uni)
+        .replace(/\{unit\}/g, unit ? `(${unit})` : "")
+        .replace(/\{link\}/g, link)
+        .replace(/\{key\}/g, key)
+        .replace(/\{fileLink\}/g, fileLink)
+        .replace(/\{fileKey\}/g, fileKey)
+        .replace(/\{fileBlock\}/g, fileBlock)
+        .replace(/ -এর/g, "-এর");
+
+      document.getElementById("msgPreviewBox").value = text;
+    }
+
+    function sendComposedWhatsApp() {
+      if (!activeProfileStudent) return;
+      const msg = document.getElementById("msgPreviewBox").value;
+      const phone = formatBdPhone(activeProfileStudent.cols[8]);
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    // ==================== স্টুডেন্ট পোর্টাল লগইন ====================
+    document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const key = document.getElementById("studentKeyInput").value.trim();
+      const btn = document.getElementById("studentLoginBtn");
+      const err = document.getElementById("studentLoginError");
+      err.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "যাচাই করা হচ্ছে...";
+
+      try {
+        const data = await apiPost({ action: "getStudentPortal", token: currentPortalToken, key });
+        if (data.status === "success" && data.student) {
+          currentPortalKey = key;
+          document.getElementById("studentLoginGate").classList.add("hidden");
+          document.getElementById("studentPortalView").classList.remove("hidden");
+
+          const sCols = data.student;
+          const adminWa = data.adminWhatsApp || "8801XXXXXXXXX";
+          const waText = encodeURIComponent(
+            `আসসালামু আলাইকুম,\nআমি ${sCols[1]} (Student ID: #${sCols[0]})।\nআমার ভর্তি আবেদন পোর্টালে নিচের তথ্যটি ভুল আছে বা আপডেট করা প্রয়োজন:\n\n[এখানে লিখুন]`
+          );
+          const waLink = `https://wa.me/${adminWa}?text=${waText}`;
+
+          const reportBoxHtml = `
+            <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+              <div class="text-center sm:text-left">
+                <h4 class="font-bold text-amber-950 dark:text-amber-200 text-sm">কোনো তথ্য ভুল আছে বা আপডেট করা দরকার?</h4>
+                <p class="text-xs text-amber-800 dark:text-amber-300 mt-0.5">নিচের বাটনে ক্লিক করলে সরাসরি WhatsApp চ্যাট ওপেন হবে।</p>
+              </div>
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer"
+                class="w-full sm:w-auto bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 shrink-0 transition">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>ভুল তথ্য জানান (WhatsApp)</span>
+              </a>
+            </div>
+          `;
+
+          const pSet = data.portalSettings || { fileLinkEnabled: false, fileToken: "", fileKey: "" };
+          const baseUrl = window.location.origin + window.location.pathname;
+          const fileUrl = pSet.fileToken ? `${baseUrl}?files=${encodeURIComponent(pSet.fileToken)}` : "";
+          const fileLinkManageHtml = `
+            <div class="bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl p-4 space-y-3 no-print">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-bold text-sky-950 dark:text-sky-200 text-sm flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i> দোকানদারের জন্য ফাইল লিংক (প্রিন্ট-অনলি)
+                  </h4>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">কম্পিউটার দোকান থেকে ডকুমেন্ট প্রিন্ট/ডাউনলোড করতে এই লিংক দিন। এতে কোনো পাসওয়ার্ড দেখা যাবে না।</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                  <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300" id="studentFileStatusText">${pSet.fileLinkEnabled ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+                  <input type="checkbox" id="studentFileLinkToggle" ${pSet.fileLinkEnabled ? "checked" : ""} onchange="saveStudentFileLinkSettings()" class="w-5 h-5 accent-sky-600 rounded cursor-pointer">
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">ফাইল লিংক পাসওয়ার্ড (এডিট করা যাবে)</label>
+                  <div class="flex gap-1.5 mt-1">
+                    <input type="text" id="studentFileKeyInput" value="${escapeHtml(pSet.fileKey || '')}" placeholder="নতুন পাসওয়ার্ড" class="input-box text-xs font-mono font-bold">
+                    <button type="button" onclick="saveStudentFileLinkSettings(false)" id="studentFileSaveBtn" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shrink-0">সেভ</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">ফাইল লিংক (নতুন তৈরি বা শেয়ার করুন)</label>
+                  <div class="flex gap-1.5 mt-1">
+                    <input type="text" id="studentFileUrlInput" readonly value="${escapeHtml(fileUrl || 'সেভ করলে লিংক তৈরি হবে')}" class="input-box text-[11px] font-mono bg-white dark:bg-slate-900">
+                    <button type="button" onclick="saveStudentFileLinkSettings(true)" title="নতুন লিংক তৈরি করুন" class="px-2.5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1">
+                      <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="shareStudentFileLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1">
+                      <i data-lucide="share-2" class="w-3.5 h-3.5"></i> শেয়ার
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById("studentPortalContent").innerHTML = `
+            <div id="printableArea" class="space-y-5">${buildStudentProfileHTML(sCols, true, data.uniLinks)}</div>
+            ${fileLinkManageHtml}
+            ${reportBoxHtml}
+          `;
+          lucide.createIcons();
+        } else {
+          err.innerText = data.message || "ভুল সিক্রেট কী দেওয়া হয়েছে!";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+        err.classList.remove("hidden");
+      }
+      btn.disabled = false;
+      btn.innerHTML = `<span>তথ্য আনলক করুন</span><i data-lucide="unlock" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    });
+
+    // ==================== স্টুডেন্ট পোর্টাল থেকে ফাইল লিংক ম্যানেজ ====================
+    async function saveStudentFileLinkSettings(regenerateLink = false) {
+      if (regenerateLink && !confirm("নতুন ফাইল লিংক তৈরি করলে আগের ফাইল লিংকটি আর কাজ করবে না। নতুন লিংক তৈরি করবেন?")) return;
+      const enabled = document.getElementById("studentFileLinkToggle").checked;
+      const fileKey = document.getElementById("studentFileKeyInput").value.trim();
+      if (fileKey && fileKey.length < 4) {
+        alert("ফাইল পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");
+        return;
+      }
+      const statusText = document.getElementById("studentFileStatusText");
+      const btn = document.getElementById("studentFileSaveBtn");
+      if (statusText) statusText.innerText = enabled ? "চালু (ON)" : "বন্ধ (OFF)";
+      if (btn) { btn.disabled = true; btn.innerText = "..."; }
+
+      try {
+        const res = await apiPost({
+          action: "updateStudentFileSettings",
+          token: currentPortalToken,
+          key: currentPortalKey,
+          fileLinkEnabled: enabled,
+          fileKey: fileKey,
+          regenerateFileToken: regenerateLink === true
+        });
+        if (res.status === "success" && res.portalSettings) {
+          const baseUrl = window.location.origin + window.location.pathname;
+          const fileUrl = `${baseUrl}?files=${encodeURIComponent(res.portalSettings.fileToken)}`;
+          document.getElementById("studentFileUrlInput").value = fileUrl;
+          document.getElementById("studentFileKeyInput").value = res.portalSettings.fileKey || "";
+          showToast(regenerateLink ? "নতুন ফাইল লিংক তৈরি ও সেভ হয়েছে!" : (enabled ? "ফাইল লিংক চালু ও সেভ হয়েছে!" : "ফাইল লিংক বন্ধ করা হয়েছে!"));
+        } else {
+          alert(res.message || "সেভ করা যায়নি।");
+        }
+      } catch (e) {
+        alert("নেটওয়ার্ক সমস্যা হয়েছে।");
+      }
+      if (btn) { btn.disabled = false; btn.innerText = "সেভ"; }
+    }
+
+    function shareStudentFileLink() {
+      const url = document.getElementById("studentFileUrlInput").value;
+      const key = document.getElementById("studentFileKeyInput").value.trim();
+      if (!url || !url.includes("?files=")) {
+        alert("আগে সেভ বাটনে ক্লিক করে লিংক তৈরি করুন।");
+        return;
+      }
+      const msg = `🖨️ ফাইল প্রিন্ট ও ডাউনলোড লিংক:\n🔗 লিংক: ${url}\n🔑 পাসওয়ার্ড: ${key}`;
+      if (navigator.share) {
+        navigator.share({ title: "ফাইল প্রিন্ট লিংক", text: msg }).catch(() => copyText(msg, "ফাইল লিংক মেসেজ"));
+      } else {
+        copyText(msg, "ফাইল লিংক মেসেজ");
+      }
+    }
+
+    // ==================== ফাইল লিংক পোর্টাল (দোকানদার / প্রিন্ট-অনলি) ====================
+    async function loadFilePortalWelcomeName(fileToken) {
+      const titleEl = document.getElementById("filePortalWelcomeTitle");
+      const subEl = document.getElementById("filePortalWelcomeSubtitle");
+      try {
+        const data = await apiPost({ action: "getFilePortalWelcome", fileToken });
+        if (data.status === "success" && data.studentName) {
+          document.getElementById("filePortalBadge").innerText = `Student ID: #${data.studentId}`;
+          titleEl.innerText = `${data.studentName} — ডকুমেন্ট ফাইল`;
+          subEl.innerText = "ফাইলগুলো প্রিন্ট বা ডাউনলোড করতে নিচে ফাইল পাসওয়ার্ড দিন।";
+        } else {
+          titleEl.innerText = "ফাইল লিংক বন্ধ বা মেয়াদোত্তীর্ণ";
+          subEl.innerText = data.message || "এই লিংকটি বর্তমানে সক্রিয় নেই।";
+          document.getElementById("filePortalLoginForm").classList.add("hidden");
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("filePortalLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileKey = document.getElementById("filePortalKeyInput").value.trim();
+      const btn = document.getElementById("filePortalLoginBtn");
+      const err = document.getElementById("filePortalLoginError");
+      err.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "যাচাই করা হচ্ছে...";
+
+      try {
+        const data = await apiPost({ action: "getFilePortalData", fileToken: currentFileToken, fileKey });
+        if (data.status === "success") {
+          currentFileKey = fileKey;
+          document.getElementById("filePortalLoginGate").classList.add("hidden");
+          document.getElementById("filePortalView").classList.remove("hidden");
+          document.getElementById("filePortalStudentName").innerText = `${data.studentName} — ফাইল পোর্টাল`;
+          document.getElementById("filePortalStudentId").innerText = `Student ID: #${data.studentId} • শুধু আবেদন ও ফাইল প্রিন্ট`;
+          let appliedList = Array.isArray(data.appliedUnis) ? data.appliedUnis : null;
+          if (!appliedList && Array.isArray(data.docs)) {
+            const grp = {};
+            data.docs.forEach(d => {
+              const uName = d.uni || "Documents";
+              if (!grp[uName]) grp[uName] = { key: uName.toLowerCase(), name: uName, units: [], docs: [] };
+              grp[uName].docs.push({ index: d.index, label: d.label });
+            });
+            appliedList = Object.values(grp);
+          }
+          renderFilePortalDocs(appliedList || [], data.unappliedUnis || [], data.uniLinks || {});
+          lucide.createIcons();
+        } else {
+          err.innerText = data.message || "ভুল পাসওয়ার্ড!";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+        err.classList.remove("hidden");
+      }
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i><span>ফাইলগুলো দেখুন</span>`;
+      lucide.createIcons();
+    });
+
+    function renderFilePortalDocs(appliedUnis = [], unappliedUnis = [], uniLinks = {}) {
+      const container = document.getElementById("filePortalContent");
+      let html = `
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> আবেদনকৃত বিশ্ববিদ্যালয় ও ফাইলসমূহ
+          </h4>
+      `;
+
+      if (!appliedUnis.length) {
+        html += `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center py-8 text-slate-500 text-sm">এখনো কোনো বিশ্ববিদ্যালয়ের আবেদন বা ডকুমেন্ট সংরক্ষিত নেই।</div>`;
+      } else {
+        html += appliedUnis.map(u => {
+          const unitChips = (u.units || []).map(un => `<span class="bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">Unit ${escapeHtml(un)}</span>`).join("");
+          const docs = u.docs || [];
+          return `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+              <div class="bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <i data-lucide="folder-check" class="w-4 h-4 text-sky-600 shrink-0"></i>
+                  <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(u.name)}</span>
+                  ${unitChips}
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${docs.length} টি ফাইল</span>
+              </div>
+              ${docs.length ? `
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${docs.map(d => `
+                    <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(d.label)}</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="printSingleFile(${d.index}, this)" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
+                          <i data-lucide="printer" class="w-3.5 h-3.5"></i> প্রিন্ট করুন
+                        </button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="p-3.5 text-xs text-slate-400 italic">এই বিশ্ববিদ্যালয়ের কোনো ফাইল এখনো আপলোড করা হয়নি।</div>
+              `}
+            </div>
+          `;
+        }).join("");
+      }
+      html += `</div>`;
+
+      if (unappliedUnis && unappliedUnis.length) {
+        html += `
+          <div class="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="globe" class="w-4 h-4 text-slate-500"></i> আবেদন করা হয়নি এমন বিশ্ববিদ্যালয়সমূহ
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${unappliedUnis.map(u => {
+                const linkObj = uniLinks[u.key] || {};
+                const link = linkObj.apply || linkObj.admit || linkObj.info || "";
+                return `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(u.name)}</span>
+                    ${link
+                      ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2.5 py-1 rounded-lg hover:bg-sky-100 flex items-center gap-1 shrink-0">আবেদন পোর্টাল <i data-lucide="external-link" class="w-3 h-3"></i></a>`
+                      : `<span class="text-[10px] text-slate-400">লিংক সেট নেই</span>`}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function base64ToBlob(base64, mimeType) {
+      const byteChars = atob(base64);
+      const byteNumbers = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+      return new Blob([new Uint8Array(byteNumbers)], { type: mimeType });
+    }
+
+    let activePrintIframe = null;
+
+    async function printSingleFile(docIndex, btn) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = "প্রিন্ট প্রস্তুত হচ্ছে...";
+      try {
+        const res = await apiPost({ action: "getPrintFile", fileToken: currentFileToken, fileKey: currentFileKey, docIndex });
+        if (res.status !== "success") { alert(res.message || "ফাইল লোড করা যায়নি।"); return; }
+
+        if (activePrintIframe && activePrintIframe.parentNode) {
+          activePrintIframe.parentNode.removeChild(activePrintIframe);
+        }
+
+        const blob = base64ToBlob(res.base64, res.mimeType);
+        const blobUrl = URL.createObjectURL(blob);
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "fixed";
+        iframe.style.right = "0";
+        iframe.style.bottom = "0";
+        iframe.style.width = "1px";
+        iframe.style.height = "1px";
+        iframe.style.opacity = "0.01";
+        iframe.style.border = "0";
+        iframe.style.pointerEvents = "none";
+        activePrintIframe = iframe;
+        document.body.appendChild(iframe);
+
+        if (res.mimeType && res.mimeType.startsWith("image/")) {
+          const doc = iframe.contentDocument || iframe.contentWindow.document;
+          doc.open();
+          doc.write(`<!DOCTYPE html><html><head><title>${escapeHtml(res.name || "Document")}</title><style>@page{margin:8mm;}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;}img{max-width:100%;max-height:100vh;object-fit:contain;}</style></head><body oncontextmenu="return false;"><img id="pImg" src="${blobUrl}"></body></html>`);
+          doc.close();
+          const img = doc.getElementById("pImg");
+          const trigger = () => {
+            try {
+              iframe.contentWindow.focus();
+              iframe.contentWindow.print();
+            } catch (e) {
+              alert("সরাসরি প্রিন্ট চালু করা যায়নি। অনুগ্রহ করে সব ফাইল জিপ আকারে ডাউনলোড করে প্রিন্ট করুন।");
+            }
+          };
+          if (img.complete) trigger();
+          else img.onload = trigger;
+        } else {
+          iframe.onload = () => {
+            setTimeout(() => {
+              try {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+              } catch (e) {
+                alert("এই ব্রাউজারে PDF সরাসরি প্রিন্ট সাপোর্ট করছে না। অনুগ্রহ করে ডেস্কটপ ব্রাউজার ব্যবহার করুন অথবা উপরের 'সব ফাইল জিপ আকারে ডাউনলোড করুন' বাটন ব্যবহার করুন।");
+              }
+            }, 300);
+          };
+          iframe.src = blobUrl;
+        }
+      } catch (e) {
+        alert("প্রিন্ট করতে সমস্যা হয়েছে।");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    }
+
+    async function downloadSingleFile(docIndex, btn) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = "ডাউনলোড...";
+      try {
+        const res = await apiPost({ action: "getPrintFile", fileToken: currentFileToken, fileKey: currentFileKey, docIndex });
+        if (res.status !== "success") { alert(res.message || "ডাউনলোড করা যায়নি।"); return; }
+        const blob = base64ToBlob(res.base64, res.mimeType);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = res.name || "document";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (e) {
+        alert("ডাউনলোড করতে সমস্যা হয়েছে।");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    }
+
+    async function downloadFilePortalZip() {
+      const btn = document.getElementById("filePortalZipBtn");
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = "ZIP তৈরি হচ্ছে...";
+      try {
+        const res = await apiPost({ action: "filePortalZip", fileToken: currentFileToken, fileKey: currentFileKey });
+        if (res.status === "success") {
+          triggerBase64Download(res.base64, res.fileName);
+          showToast("ZIP ডাউনলোড শুরু হয়েছে!");
+        } else {
+          alert(res.message || "ZIP তৈরি করা যায়নি।");
+        }
+      } catch (e) {
+        alert("নেটওয়ার্ক সমস্যা হয়েছে।");
+      }
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      lucide.createIcons();
+    }
+
+    // ==================== ZIP ডাউনলোড (Admin & Student Portal) ====================
+    function triggerBase64Download(base64, fileName) {
+      const link = document.createElement("a");
+      link.href = "data:application/zip;base64," + base64;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function downloadStudentZip() {
+      if (!activeProfileStudent) return;
+      const btn = document.getElementById("adminZipBtn");
+      btn.disabled = true;
+      showToast("সব ডকুমেন্ট ZIP তৈরি হচ্ছে, একটু অপেক্ষা করুন...");
+      try {
+        const res = await apiPost({
+          action: "downloadZip",
+          pin: sessionStorage.getItem("adm_hub_admin_pin"),
+          studentId: activeProfileStudent.cols[0]
+        });
+        if (res.status === "success") {
+          triggerBase64Download(res.base64, res.fileName);
+          showToast(`${res.count}টি ফাইল ZIP ডাউনলোড হয়েছে!`);
+        } else {
+          alert(res.message);
+        }
+      } catch (e) {
+        alert("ZIP তৈরি করতে সমস্যা হয়েছে।");
+      }
+      btn.disabled = false;
+    }
+
+    async function downloadPortalZip() {
+      const btn = document.getElementById("portalZipBtn");
+      btn.disabled = true;
+      showToast("সব ডকুমেন্ট ZIP তৈরি হচ্ছে, অপেক্ষা করুন...");
+      try {
+        const res = await apiPost({
+          action: "portalZip",
+          token: currentPortalToken,
+          key: currentPortalKey
+        });
+        if (res.status === "success") {
+          triggerBase64Download(res.base64, res.fileName);
+          showToast(`${res.count}টি ফাইল ডাউনলোড হয়েছে!`);
+        } else {
+          alert(res.message);
+        }
+      } catch (e) {
+        alert("ZIP ডাউনলোডে সমস্যা হয়েছে।");
+      }
+      btn.disabled = false;
+    }
+
+    // ==================== সেটিংস মোডাল (ভার্সিটি লিংক ও ব্যাকআপ) ====================
+    function openSettingsModal() {
+      document.getElementById("settingAdminWa").value = appSettings.adminWhatsApp || "8801XXXXXXXXX";
+      const links = appSettings.uniLinks || {};
+      document.getElementById("settingsUniLinksList").innerHTML = CORE_UNIS.map(u => {
+        const l = links[u.key] || {};
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <span class="font-bold text-slate-800 dark:text-slate-200">${u.short} (${u.name.split("(")[0].trim()})</span>
+            <input type="url" id="setLink_${u.key}_apply" value="${l.apply || ""}" placeholder="Apply / Website URL" class="input-box text-xs sm:col-span-3">
+          </div>
+        `;
+      }).join("");
+      document.getElementById("settingsModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    async function saveSystemSettings() {
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      btn.innerText = "সেভ হচ্ছে...";
+
+      const uniLinks = {};
+      CORE_UNIS.forEach(u => {
+        uniLinks[u.key] = {
+          apply: document.getElementById(`setLink_${u.key}_apply`).value.trim(),
+          admit: "",
+          info: ""
+        };
+      });
+
+      const res = await apiPost({
+        action: "saveSettings",
+        pin: sessionStorage.getItem("adm_hub_admin_pin"),
+        adminWhatsApp: document.getElementById("settingAdminWa").value.trim(),
+        uniLinks
+      });
+
+      if (res.status === "success") {
+        appSettings = res.settings;
+        renderQuickUniLinksBar();
+        showToast("সেটিংস সংরক্ষিত হয়েছে!");
+        closeSettingsModal();
+      } else {
+        alert("সেটিংস সেভ করতে সমস্যা হয়েছে।");
+      }
+      btn.disabled = false;
+      btn.innerText = "সেটিংস সেভ করুন";
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(rawSheetRows, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Admission_Hub_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON ব্যাকআপ ডাউনলোড হয়েছে!");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const rows = Array.isArray(parsed) && parsed.length > 1 ? parsed.slice(1) : [];
+          if (!rows.length) { alert("ব্যাকআপ ফাইলে কোনো ডাটা পাওয়া যায়নি।"); return; }
+          const res = await apiPost({
+            action: "restoreBackup",
+            pin: sessionStorage.getItem("adm_hub_admin_pin"),
+            mode: "skip",
+            rows
+          });
+          if (res.status === "success") {
+            showToast(`রিস্টোর সম্পন্ন: নতুন ${res.added}টি যোগ হয়েছে।`);
+            fetchStudents(false, true);
+          }
+        } catch (e) {
+          alert("সঠিক JSON ব্যাকআপ ফাইল নয়।");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== কমন হেল্পার ====================
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function copyText(text, label = "") {
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      showToast(`${label ? label + " কপি হয়েছে" : "কপি হয়েছে"}`);
+    }
+
+    function formatBdPhone(num) {
+      const d = String(num || "").replace(/[^\d]/g, "");
+      if (!d) return "";
+      if (d.startsWith("880")) return d;
+      if (d.startsWith("01")) return "88" + d;
+      return d;
+    }
+
+    function switchView(view) {
+      const isDash = view === "dashboard";
+      document.getElementById("dashboardView").classList.toggle("hidden", !isDash);
+      document.getElementById("formView").classList.toggle("hidden", isDash);
+      document.getElementById("navDashBtn").className = isDash
+        ? "px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1.5"
+        : "px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function generateSecureToken(length = 28) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      const array = new Uint32Array(length);
+      window.crypto.getRandomValues(array);
+      let res = "";
+      for (let i = 0; i < length; i++) res += chars[array[i] % chars.length];
+      return res;
+    }
+
+    function generateStrongPassword(length = 10) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      const array = new Uint32Array(length);
+      window.crypto.getRandomValues(array);
+      let res = "";
+      for (let i = 0; i < length; i++) res += chars[array[i] % chars.length];
+      return res;
+    }
+
+    function openDocPreview(doc) {
+      document.getElementById("docPreviewTitle").innerText = doc.label;
+      document.getElementById("docPreviewFrame").src = doc.previewUrl || doc.viewUrl;
+      document.getElementById("docOpenNewTab").href = doc.viewUrl;
+      document.getElementById("docDownloadBtn").href = doc.downloadUrl || doc.viewUrl;
+      document.getElementById("docPreviewModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeDocModal() {
+      document.getElementById("docPreviewModal").classList.add("hidden");
+      document.getElementById("docPreviewFrame").src = "";
+    }
+
+    // ==================== অতিরিক্ত বিশ্ববিদ্যালয় ====================
+    function addExtraUniRow(data = {}) {
+      const defMob = document.getElementById("defaultMobileInput").value.trim();
+      const defPay = document.getElementById("defaultPayInput").value.trim();
+      extraUnisList.push({
+        uniName: data.uniName || "",
+        units: data.units || "",
+        note: data.note || "",
+        applied: data.applied || defMob || "",
+        otp: data.otp || defMob || "",
+        payMob: data.payMob || defPay || "",
+        id: data.id || "",
+        pass: data.pass || "",
+        docs: data.docs || []
+      });
+      renderExtraUnisContainer();
+    }
+
+    function renderExtraUnisContainer() {
+      const container = document.getElementById("extraUniContainer");
+      container.innerHTML = extraUnisList.map((ex, idx) => `
+        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">অতিরিক্ত বিশ্ববিদ্যালয় #${idx + 1}</span>
+            <button type="button" onclick="extraUnisList.splice(${idx}, 1); renderExtraUnisContainer();" class="text-xs text-rose-600 font-semibold">মুছুন ✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            <input type="text" oninput="extraUnisList[${idx}].uniName=this.value" value="${ex.uniName}" placeholder="বিশ্ববিদ্যালয়ের নাম (যেমন: BUET)" class="input-box">
+            <input type="text" oninput="extraUnisList[${idx}].units=this.value" value="${ex.units}" placeholder="ইউনিট" class="input-box">
+            <input type="tel" oninput="extraUnisList[${idx}].applied=this.value" value="${ex.applied}" placeholder="আবেদনের মোবাইল" class="input-box font-mono">
+            <input type="tel" oninput="extraUnisList[${idx}].otp=this.value" value="${ex.otp}" placeholder="ওটিপি মোবাইল" class="input-box font-mono">
+            <input type="tel" oninput="extraUnisList[${idx}].payMob=this.value" value="${ex.payMob}" placeholder="পেমেন্ট নাম্বার" class="input-box font-mono">
+            <input type="text" oninput="extraUnisList[${idx}].id=this.value" value="${ex.id}" placeholder="Application ID" class="input-box font-mono">
+            <input type="text" oninput="extraUnisList[${idx}].pass=this.value" value="${ex.pass}" placeholder="Password" class="input-box font-mono">
+            <input type="text" oninput="extraUnisList[${idx}].note=this.value" value="${ex.note}" placeholder="নোট" class="input-box sm:col-span-2">
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-2.5 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="ex_docLabel_${idx}" placeholder="ফাইলের নাম (Admit/Slip)" class="input-box text-xs">
+              <input type="file" id="ex_docFile_${idx}" accept=".pdf,image/*" class="text-xs file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
+              <button type="button" id="ex_uploadBtn_${idx}" onclick="uploadExtraUniDoc(${idx})" class="bg-slate-800 dark:bg-sky-600 text-white text-xs font-semibold py-2 px-3 rounded-xl">ফাইল আপলোড</button>
+            </div>
+            <div class="space-y-1">
+              ${(ex.docs || []).map((d, dIdx) => `
+                <div class="flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded text-xs">
+                  <a href="${d.viewUrl}" target="_blank" class="text-indigo-800 dark:text-indigo-300 underline truncate">📄 ${d.label}</a>
+                  <button type="button" onclick="extraUnisList[${idx}].docs.splice(${dIdx}, 1); renderExtraUnisContainer();" class="text-rose-600 font-bold">✕</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function uploadExtraUniDoc(idx) {
+      const fileInput = document.getElementById(`ex_docFile_${idx}`);
+      const labelInput = document.getElementById(`ex_docLabel_${idx}`);
+      const btn = document.getElementById(`ex_uploadBtn_${idx}`);
+      const studentName = document.querySelector('[name="name"]').value.trim();
+      const uniName = extraUnisList[idx].uniName || "Extra_University";
+
+      if (!studentName) { alert("আগে শিক্ষার্থীর নাম লিখুন!"); return; }
+      if (!fileInput.files.length) { alert("একটি পিডিএফ বা ছবি নির্বাচন করুন।"); return; }
+
+      const file = fileInput.files[0];
+      const docLabel = labelInput.value.trim() || `${uniName} - ${file.name}`;
+      btn.disabled = true;
+      btn.innerText = "আপলোড হচ্ছে...";
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result.split(",")[1];
+        try {
+          const result = await apiPost({
+            action: "uploadFile",
+            pin: sessionStorage.getItem("adm_hub_admin_pin"),
+            studentName,
+            uniName,
+            docLabel,
+            fileName: file.name,
+            mimeType: file.type,
+            base64Data
+          });
+          if (result.status === "success") {
+            extraUnisList[idx].docs.push({
+              fileId: result.fileId,
+              label: result.label,
+              viewUrl: result.viewUrl,
+              previewUrl: result.previewUrl,
+              downloadUrl: result.downloadUrl
+            });
+            renderExtraUnisContainer();
+            showToast("ফাইল সেভ হয়েছে!");
+          }
+        } catch (e) { alert("আপলোড ব্যর্থ হয়েছে।"); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== ফর্ম রিসেট, এডিট, সেভ ও ট্র্যাশ ====================
+    function openNewStudentForm() {
+      resetFormToNew();
+      switchView("form");
+    }
+
+    function resetFormToNew() {
+      document.getElementById("studentForm").reset();
+      document.getElementById("editStudentId").value = "";
+      document.getElementById("duplicateWarningBox").classList.add("hidden");
+      document.getElementById("formModeBadge").innerText = "নতুন শিক্ষার্থী নিবন্ধন";
+      document.getElementById("formModeBadge").className = "text-xs font-bold px-3 py-1.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300";
+      document.getElementById("saveBtn").innerText = "গুগল শিটে সংরক্ষণ করুন";
+      extraUnisList = [];
+      renderExtraUnisContainer();
+
+      CORE_UNIS.forEach(u => {
+        uniDocsMap[u.key] = [];
+        uniUnitsMap[u.key] = [];
+        refreshUnitButtonsUI(u.key, u.short);
+        renderUniDocsList(u.key);
+        updateUniBadge(u.key);
+        document.getElementById(`details_${u.key}`).open = false;
+      });
+    }
+
+    function loadStudentForEdit(studentId) {
+      const student = allStudents.find(s => s.cols[0] === studentId);
+      if (!student) return;
+      const c = student.cols;
+
+      resetFormToNew();
+      document.getElementById("editStudentId").value = c[0];
+      document.getElementById("formModeBadge").innerText = `এডিট মোড: #${c[0]} - ${c[1]}`;
+      document.getElementById("formModeBadge").className = "text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900 text-amber-900 dark:text-amber-200";
+      document.getElementById("saveBtn").innerText = "পরিবর্তনগুলো আপডেট করুন";
+
+      const fields = ["name", "father", "mother", "dob", "hscRoll", "sscRoll", "regNo", "mobile", "bkash"];
+      fields.forEach((f, idx) => {
+        document.querySelector(`[name="${f}"]`).value = c[idx + 1] || "";
+      });
+
+      let rich = {};
+      try { rich = JSON.parse(c[46] || "{}"); } catch (e) {}
+
+      CORE_UNIS.forEach((u, i) => {
+        const base = 10 + i * 4;
+        const uObj = rich[u.key] || {};
+        document.getElementById(`${u.key}_applied`).value = uObj.applied || c[base] || "";
+        document.getElementById(`${u.key}_otp`).value = uObj.otp || "";
+        document.getElementById(`${u.key}_payMob`).value = uObj.payMob || "";
+        document.getElementById(`${u.key}_id`).value = uObj.id || c[base + 2] || "";
+        document.getElementById(`${u.key}_pass`).value = uObj.pass || c[base + 3] || "";
+        document.getElementById(`${u.key}_note`).value = uObj.note || "";
+
+        uniUnitsMap[u.key] = uObj.units || [];
+        refreshUnitButtonsUI(u.key, u.short);
+
+        uniDocsMap[u.key] = uObj.docs || [];
+        renderUniDocsList(u.key);
+        updateUniBadge(u.key);
+
+        if (uObj.id || (uObj.units && uObj.units.length) || (uObj.docs && uObj.docs.length)) {
+          document.getElementById(`details_${u.key}`).open = true;
+        }
+      });
+
+      try {
+        extraUnisList = JSON.parse(c[47] || "[]");
+        renderExtraUnisContainer();
+      } catch (e) {}
+
+      switchView("form");
+    }
+
+    document.getElementById("studentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.innerText = "সংরক্ষণ হচ্ছে, অপেক্ষা করুন...";
+
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
+      payload.action = "saveStudent";
+      payload.pin = sessionStorage.getItem("adm_hub_admin_pin");
+      payload.studentId = document.getElementById("editStudentId").value;
+
+      const richUniData = {};
+      CORE_UNIS.forEach(u => {
+        const appId = document.getElementById(`${u.key}_id`).value.trim();
+        const pass = document.getElementById(`${u.key}_pass`).value.trim();
+        const note = document.getElementById(`${u.key}_note`).value.trim();
+        const units = uniUnitsMap[u.key] || [];
+        const docs = uniDocsMap[u.key] || [];
+        const isActive = Boolean(appId || pass || note || units.length || docs.length);
+
+        richUniData[u.key] = {
+          applied: isActive ? document.getElementById(`${u.key}_applied`).value.trim() : "",
+          otp: isActive ? document.getElementById(`${u.key}_otp`).value.trim() : "",
+          payMob: isActive ? document.getElementById(`${u.key}_payMob`).value.trim() : "",
+          id: appId,
+          pass: pass,
+          note: note,
+          units: units,
+          docs: docs
+        };
+      });
+
+      payload.richUniData = richUniData;
+      payload.extraUnis = extraUnisList;
+
+      try {
+        const result = await apiPost(payload);
+        if (result.status === "success") {
+          showToast("সফলভাবে গুগল শিটে সংরক্ষিত হয়েছে!");
+          resetFormToNew();
+          switchView("dashboard");
+          fetchStudents(false, true);
+        } else {
+          alert("সমস্যা হয়েছে: " + result.message);
+        }
+      } catch (err) {
+        alert("নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      }
+      btn.disabled = false;
+      btn.innerText = "গুগল শিটে সংরক্ষণ করুন";
+    });
+
+    async function trashStudentRecord(studentId) {
+      if (!confirm("এই শিক্ষার্থীকে ট্র্যাশে পাঠাতে চান? (পরে পুনরুদ্ধার করা যাবে)")) return;
+      const res = await apiPost({
+        action: "trashStudent",
+        pin: sessionStorage.getItem("adm_hub_admin_pin"),
+        studentId
+      });
+      if (res.status === "success") {
+        closeProfileModal();
+        showToast("ট্র্যাশে পাঠানো হয়েছে");
+        fetchStudents(false, true);
+      }
+    }
+
+    async function restoreStudentById(studentId) {
+      const res = await apiPost({
+        action: "restoreStudent",
+        pin: sessionStorage.getItem("adm_hub_admin_pin"),
+        studentId
+      });
+      if (res.status === "success") {
+        showToast("শিক্ষার্থী পুনরুদ্ধার করা হয়েছে!");
+        fetchStudents(false, true);
+      }
+    }
+
+    async function purgeStudentById(studentId) {
+      if (!confirm("সতর্কতা! এটি স্থায়ীভাবে মুছে যাবে। নিশ্চিত?")) return;
+      const res = await apiPost({
+        action: "purgeStudent",
+        pin: sessionStorage.getItem("adm_hub_admin_pin"),
+        studentId
+      });
+      if (res.status === "success") {
+        showToast("স্থায়ীভাবে মুছে ফেলা হয়েছে");
+        fetchStudents(false, true);
+      }
+    }
+
+    async function emptyAllTrash() {
+      if (!confirm("ট্র্যাশের সব রেকর্ড স্থায়ীভাবে মুছে ফেলতে চান?")) return;
+      const res = await apiPost({
+        action: "emptyTrash",
+        pin: sessionStorage.getItem("adm_hub_admin_pin")
+      });
+      if (res.status === "success") {
+        showToast("ট্র্যাশ খালি করা হয়েছে");
+        fetchStudents(false, true);
+      }
+    }
+  </script>
+</body>
+</html>
