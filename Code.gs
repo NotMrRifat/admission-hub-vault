@@ -440,7 +440,11 @@ function loadSettings() {
 }
 
 function cleanUrl(u) {
-  const s = str(u).trim();
+  let s = str(u).trim();
+  if (!s) return "";
+  if (!/^https?:\/\//i.test(s) && /^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#].*)?$/i.test(s)) {
+    s = "https://" + s;
+  }
   return /^https?:\/\//i.test(s) ? s.slice(0, 800) : "";
 }
 
@@ -835,7 +839,7 @@ function getPrintFile(fileToken, fileKey, docIndex) {
   }
 }
 
-function filePortalZip(fileToken, fileKey) {
+function filePortalZip(fileToken, fileKey, docIndices) {
   const auth = authorizeFilePortal(fileToken, fileKey);
   if (!auth.ok) return auth.res;
   // পাসওয়ার্ড OFF (প্রিন্ট-অনলি) মোডে ZIP ডাউনলোড কঠোরভাবে বন্ধ
@@ -845,7 +849,7 @@ function filePortalZip(fileToken, fileKey) {
       message: "প্রিন্ট-অনলি মোডে (পাসওয়ার্ড ছাড়া লিংকে) ZIP ডাউনলোড নিষিদ্ধ। শুধুমাত্র প্রিন্ট করা যাবে।"
     };
   }
-  return buildZip(auth.row);
+  return buildZip(auth.row, docIndices);
 }
 
 function updateStudentFileSettings(data) {
@@ -952,10 +956,19 @@ function extFromMime(mime) {
   return "";
 }
 
-function buildZip(row) {
-  const docs = collectDocs(row);
+function buildZip(row, docIndices) {
+  const allDocs = collectDocs(row);
+  let docs = allDocs;
+  if (Array.isArray(docIndices) && docIndices.length > 0) {
+    const allowed = {};
+    docIndices.forEach(function (n) {
+      const idx = parseInt(n, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < allDocs.length) allowed[idx] = true;
+    });
+    docs = allDocs.filter(function (_, i) { return !!allowed[i]; });
+  }
   if (!docs.length) {
-    return { status: "error", message: "এই শিক্ষার্থীর কোনো ফাইল সংরক্ষিত নেই।" };
+    return { status: "error", message: "নির্বাচিত কোনো ফাইল পাওয়া যায়নি।" };
   }
 
   const rootFolder = safeName((row[1] || "Student") + (row[0] ? " (#" + row[0] + ")" : ""));
@@ -1081,7 +1094,7 @@ function doPost(e) {
     if (action === "getFilePortalWelcome") return jsonResponse(filePortalWelcome(data.fileToken));
     if (action === "getFilePortalData") return jsonResponse(filePortalData(data.fileToken, data.fileKey));
     if (action === "getPrintFile") return jsonResponse(getPrintFile(data.fileToken, data.fileKey, data.docIndex));
-    if (action === "filePortalZip") return jsonResponse(filePortalZip(data.fileToken, data.fileKey));
+    if (action === "filePortalZip") return jsonResponse(filePortalZip(data.fileToken, data.fileKey, data.docIndices));
     if (action === "updateStudentFileSettings") return jsonResponse(updateStudentFileSettings(data));
 
     // অ্যাডমিন ভেরিফিকেশন
