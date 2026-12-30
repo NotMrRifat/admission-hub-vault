@@ -3,20 +3,26 @@
  * ---------------------------------------------------------
  * Sheet Column Layout (1-based) — পুরনো সব ডাটা ১০০% সুরক্ষিত থাকবে:
  *   1-10   : Basic Student Info (ID, Name, Father, Mother, DOB, HSC, SSC, Reg, Mobile, Default Pay)
- *   11-46  : 9 Core Universities x 4 Columns (Applied Mobile, Payment & OTP, App ID, Password)
+ *   11-46  : 9 Core Universities x 4 Columns (DU, RU, JU, Medical, JnU, GST, Agri, BUP, CU)
  *   47     : Detailed Uni & Docs Data (JSON)
  *   48     : Extra Universities Data (JSON)
  *   49     : Student Secret Key
  *   50     : Encrypted Portal Token
  *   51     : Status ("Active" | "Trashed")
  *   52     : Trashed At
- *   53     : Portal Settings (JSON) e.g. {"showPasswords":true}
+ *   53     : Portal Settings (JSON)
+ *            e.g. { showPasswords, fileLinkEnabled, filePasswordRequired, fileToken, fileKey,
+ *                   autoRotateFileLink, fileRotateMinutes, fileTokenUpdatedAt }
  *   54     : Updated At
+ *   55-58  : SUST (Shahjalal University of Science & Technology) x 4 Columns
+ *            (নতুন কলামগুলো শেষে যোগ করা হয়েছে যাতে পুরনো ১-৫৪ কলামের কোনো ডাটা নষ্ট না হয়)
  *
  * নির্দেশনা:
  * ১. কোড পেস্ট করে Save করুন।
  * ২. এডিটরের উপরে ফাংশন ড্রপডাউন থেকে `updateHeadersSafely` সিলেক্ট করে একবার Run করুন।
- * ৩. Deploy > Manage deployments > Edit > Version: New version > Deploy করুন।
+ * ৩. (ঐচ্ছিক) লিংক স্বয়ংক্রিয়ভাবে ব্যাকগ্রাউন্ডে পরিবর্তনের জন্য Triggers থেকে `rotateExpiredFileTokens`
+ *    ফাংশনে প্রতি ৫ বা ১০ মিনিটের Time-driven trigger সেট করতে পারেন।
+ * ৪. Deploy > Manage deployments > Edit > Version: New version > Deploy করুন।
  */
 
 // ======================== CONFIGURATION ========================
@@ -28,13 +34,13 @@ const DEFAULT_ADMIN_WHATSAPP = "8801XXXXXXXXX";     // <-- এখানে আ�
 const MAX_FAILS = 8;                                // ভুল পিন/কী সর্বোচ্চ চেষ্টা
 const LOCK_MINUTES = 5;                             // লক থাকার সময় (মিনিট)
 const CACHE_TTL = 120;                              // ক্যাশ মেয়াদ (সেকেন্ড)
-const CACHE_KEY = "ADM_DATA_PRO_V1";
+const CACHE_KEY = "ADM_DATA_PRO_V2";
 const TRASH_KEEP_DAYS = 30;
 const MAX_ZIP_BYTES = 15 * 1024 * 1024;             // ZIP সর্বোচ্চ সাইজ (১৫ মেগাবাইট)
 const MASK = "••••••";
 const TZ = "Asia/Dhaka";
 
-const TOTAL_COLS = 54;
+const TOTAL_COLS = 58;
 const C = {
   RICH: 47,
   EXTRA: 48,
@@ -46,6 +52,7 @@ const C = {
   UPDATED: 54
 };
 
+// প্রথম ৯টি বিশ্ববিদ্যালয় কলাম ১১–৪৬, এরপর SUST কলাম ৫৫–৫৮
 const UNIS = [
   { key: "du",   prefix: "DU",      color: "#dcfce7" },
   { key: "ru",   prefix: "RU",      color: "#fef9c3" },
@@ -55,8 +62,15 @@ const UNIS = [
   { key: "gst",  prefix: "GST",     color: "#ffedd5" },
   { key: "agri", prefix: "Agri",    color: "#ecfccb" },
   { key: "bup",  prefix: "BUP",     color: "#e0e7ff" },
-  { key: "cu",   prefix: "CU",      color: "#fce7f3" }
+  { key: "cu",   prefix: "CU",      color: "#fce7f3" },
+  { key: "sust", prefix: "SUST",    color: "#cffafe" }
 ];
+
+// ০-ভিত্তিক (0-based) কলাম ইনডেক্স নির্ণয় (পুরনো ১-৫৪ কলাম অক্ষত রাখার জন্য)
+function getUniColStart0(idx) {
+  if (idx < 9) return 10 + idx * 4;
+  return 54 + (idx - 9) * 4;
+}
 
 // বন্ধুদের দ্রুত মেসেজ পাঠানোর টেমপ্লেট (ভ্যারিয়েবল: {name}, {id}, {uni}, {unit}, {link}, {key}, {fileLink}, {fileKey}, {fileBlock})
 const DEFAULT_TEMPLATES = [
@@ -78,7 +92,7 @@ const DEFAULT_TEMPLATES = [
   {
     id: "shop",
     title: "দোকানদারের জন্য প্রিন্ট লিংক",
-    body: "🖨️ শুধুমাত্র ফাইল প্রিন্ট ও ডাউনলোড লিংক ({name})\nদোকানদারকে এই লিংক ও পাসওয়ার্ড দিন (এতে কোনো পাসওয়ার্ড বা ব্যক্তিগত তথ্য দেখা যাবে না):\n🔗 ফাইল লিংক: {fileLink}\n🔑 ফাইল পাসওয়ার্ড: {fileKey}"
+    body: "🖨️ শুধুমাত্র ফাইল প্রিন্ট লিংক ({name})\nদোকানদারকে এই লিংক দিন (এতে কোনো পাসওয়ার্ড বা ব্যক্তিগত তথ্য দেখা যাবে না):\n🔗 ফাইল লিংক: {fileLink}\n🔑 ফাইল পাসওয়ার্ড: {fileKey}"
   },
   {
     id: "result",
@@ -130,11 +144,17 @@ function parseJson(text, fallback) {
 
 function parsePortalSettings(text) {
   const s = parseJson(text, {});
+  const rawMin = parseInt(s.fileRotateMinutes, 10);
+  const rotateMinutes = (!isNaN(rawMin) && rawMin >= 1 && rawMin <= 10080) ? rawMin : 30;
   return {
     showPasswords: s.showPasswords !== false,
     fileLinkEnabled: s.fileLinkEnabled === true,
+    filePasswordRequired: s.filePasswordRequired !== false, // ডিফল্টভাবে পাসওয়ার্ড চালু থাকবে
     fileToken: str(s.fileToken).trim(),
-    fileKey: str(s.fileKey).trim()
+    fileKey: str(s.fileKey).trim(),
+    autoRotateFileLink: s.autoRotateFileLink === true,
+    fileRotateMinutes: rotateMinutes,
+    fileTokenUpdatedAt: str(s.fileTokenUpdatedAt).trim()
   };
 }
 
@@ -145,7 +165,7 @@ function isTrashed(row) {
 function randomChars(alphabet, len) {
   const bytes = Utilities.computeDigest(
     Utilities.DigestAlgorithm.SHA_256,
-    Utilities.getUuid() + Utilities.getUuid() + Math.random()
+    Utilities.getUuid() + Utilities.getUuid() + Math.random() + new Date().getTime()
   );
   let out = "";
   for (let i = 0; i < len; i++) {
@@ -251,13 +271,15 @@ function updateHeadersSafely() {
   ];
 
   const allHeaders = [...basicHeaders];
-  UNIS.forEach(u => {
+  // প্রথম ৯টি বিশ্ববিদ্যালয় (কলাম ১১–৪৬)
+  UNIS.slice(0, 9).forEach(u => {
     allHeaders.push(`${u.prefix} - Applied Mobile`);
     allHeaders.push(`${u.prefix} - Payment & OTP`);
     allHeaders.push(`${u.prefix} - Application ID`);
     allHeaders.push(`${u.prefix} - Password`);
   });
 
+  // সিস্টেম কলাম (৪৭–৫৪)
   allHeaders.push("Detailed Uni & Docs Data (JSON)"); // 47
   allHeaders.push("Extra Universities Data (JSON)");  // 48
   allHeaders.push("Student Secret Key");              // 49
@@ -266,6 +288,14 @@ function updateHeadersSafely() {
   allHeaders.push("Trashed At");                      // 52
   allHeaders.push("Portal Settings (JSON)");          // 53
   allHeaders.push("Updated At");                      // 54
+
+  // অতিরিক্ত কোর বিশ্ববিদ্যালয় (SUST: কলাম ৫৫–৫৮)
+  UNIS.slice(9).forEach(u => {
+    allHeaders.push(`${u.prefix} - Applied Mobile`);
+    allHeaders.push(`${u.prefix} - Payment & OTP`);
+    allHeaders.push(`${u.prefix} - Application ID`);
+    allHeaders.push(`${u.prefix} - Password`);
+  });
 
   const headerRange = sheet.getRange(1, 1, 1, allHeaders.length);
   headerRange.setValues([allHeaders]);
@@ -277,11 +307,17 @@ function updateHeadersSafely() {
 
   sheet.getRange(1, 1, 1, 10).setBackground("#dbeafe");
   let colIndex = 11;
-  UNIS.forEach(u => {
+  UNIS.slice(0, 9).forEach(u => {
     sheet.getRange(1, colIndex, 1, 4).setBackground(u.color);
     colIndex += 4;
   });
   sheet.getRange(1, 47, 1, 8).setBackground("#e2e8f0");
+  let extraColIndex = 55;
+  UNIS.slice(9).forEach(u => {
+    sheet.getRange(1, extraColIndex, 1, 4).setBackground(u.color);
+    extraColIndex += 4;
+  });
+
   sheet.setFrozenRows(1);
   sheet.setFrozenColumns(2);
   sheet.getRange(1, 1, sheet.getMaxRows(), allHeaders.length).setNumberFormat("@");
@@ -300,7 +336,8 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi()
       .createMenu("Admission Hub")
-      .addItem("হেডার সেটআপ / আপডেট", "updateHeadersSafely")
+      .addItem("হেডার সেটআপ / আপডেট (৫৮ কলাম)", "updateHeadersSafely")
+      .addItem("মেয়াদোত্তীর্ণ দোকান লিংক রোটেট করুন", "rotateExpiredFileTokens")
       .addItem("পুরনো ট্র্যাশ পরিষ্কার করুন", "purgeOldTrash")
       .addToUi();
   } catch (e) {}
@@ -404,7 +441,7 @@ function loadSettings() {
 
 function cleanUrl(u) {
   const s = str(u).trim();
-  return /^https?:\/\//i.test(s) ? s.slice(0, 500) : "";
+  return /^https?:\/\//i.test(s) ? s.slice(0, 800) : "";
 }
 
 function handleSaveSettings(data) {
@@ -417,17 +454,18 @@ function handleSaveSettings(data) {
       clean[u.key] = {
         apply: cleanUrl(l.apply),
         admit: cleanUrl(l.admit),
-        info: cleanUrl(l.info)
+        info: cleanUrl(l.info),
+        bg: cleanUrl(l.bg) // বিশ্ববিদ্যালয় কার্ডের ব্যাকগ্রাউন্ড ছবির URL
       };
     });
     propSetBig("UNI_LINKS", JSON.stringify(clean));
   }
 
   if (Array.isArray(data.templates)) {
-    const clean = data.templates.slice(0, 12).map((t, i) => ({
+    const clean = data.templates.slice(0, 20).map((t, i) => ({
       id: str(t.id).trim().slice(0, 30) || "tpl" + i,
       title: str(t.title).trim().slice(0, 60) || "টেমপ্লেট " + (i + 1),
-      body: str(t.body).slice(0, 1200)
+      body: str(t.body).slice(0, 1500)
     }));
     propSetBig("MSG_TEMPLATES", JSON.stringify(clean));
   }
@@ -473,7 +511,7 @@ function maskRow(row, showPasswords) {
   const r = normalizeRow(row);
   if (!showPasswords) {
     UNIS.forEach((u, i) => {
-      const idx = 10 + i * 4 + 3;
+      const idx = getUniColStart0(i) + 3;
       if (r[idx]) r[idx] = MASK;
     });
     const rich = parseJson(r[C.RICH - 1], {});
@@ -490,7 +528,7 @@ function maskRow(row, showPasswords) {
     }
     r[C.EXTRA - 1] = JSON.stringify(extras);
   }
-  for (let i = C.KEY - 1; i < TOTAL_COLS; i++) r[i] = "";
+  for (let i = C.KEY - 1; i < C.UPDATED; i++) r[i] = "";
   return r;
 }
 
@@ -537,17 +575,100 @@ function portalData(token, key) {
   };
 }
 
-// ======================== 5B. FILE LINK (PRINT-ONLY / NO DRIVE URL) ========================
+// প্রাইভেট Google Drive ফাইল স্টুডেন্ট পোর্টালে নিরাপদে দেখার/ডাউনলোডের জন্য
+function getStudentPortalFile(token, key, fileId) {
+  const auth = authorizePortal(token, key);
+  if (!auth.ok) return auth.res;
+  const targetId = str(fileId).trim();
+  if (!targetId) return { status: "error", message: "ফাইল আইডি পাওয়া যায়নি।" };
+  const docs = collectDocs(auth.row);
+  const matched = docs.find(d => d.id === targetId);
+  if (!matched) {
+    return { status: "unauthorized", message: "এই ফাইলটিতে আপনার এক্সেস নেই।" };
+  }
+  try {
+    const file = DriveApp.getFileById(targetId);
+    const blob = file.getBlob();
+    return {
+      status: "success",
+      name: blob.getName() || matched.label || "document",
+      mimeType: blob.getContentType() || "application/octet-stream",
+      base64: Utilities.base64Encode(blob.getBytes())
+    };
+  } catch (e) {
+    return { status: "error", message: "ফাইল লোড করা যায়নি: " + e.toString() };
+  }
+}
+
+// ======================== 5B. FILE LINK (দোকানদার / প্রিন্ট-অনলি ও অটো-রোটেট) ========================
+function checkAndRotateFileTokenIfExpired(sheet, rowNum, settings) {
+  if (!settings.fileLinkEnabled || settings.filePasswordRequired || !settings.autoRotateFileLink) {
+    return { rotated: false, settings: settings };
+  }
+  const mins = Math.max(1, parseInt(settings.fileRotateMinutes, 10) || 30);
+  const lastTs = settings.fileTokenUpdatedAt ? Date.parse(settings.fileTokenUpdatedAt) : 0;
+  if (!lastTs || isNaN(lastTs)) {
+    return { rotated: false, settings: settings };
+  }
+  if (Date.now() < lastTs + mins * 60000) {
+    return { rotated: false, settings: settings };
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const freshRow = readRow(sheet, rowNum);
+    const fresh = parsePortalSettings(freshRow[C.PORTAL - 1]);
+    const freshTs = fresh.fileTokenUpdatedAt ? Date.parse(fresh.fileTokenUpdatedAt) : 0;
+    if (!fresh.fileLinkEnabled || fresh.filePasswordRequired || !fresh.autoRotateFileLink) {
+      return { rotated: false, settings: fresh };
+    }
+    if (!freshTs || Date.now() < freshTs + (fresh.fileRotateMinutes || 30) * 60000) {
+      return { rotated: false, settings: fresh };
+    }
+    fresh.fileToken = generateToken();
+    fresh.fileTokenUpdatedAt = new Date().toISOString();
+    const cell = sheet.getRange(rowNum, C.PORTAL);
+    cell.setNumberFormat("@");
+    cell.setValue(JSON.stringify(fresh));
+    const updCell = sheet.getRange(rowNum, C.UPDATED);
+    updCell.setNumberFormat("@");
+    updCell.setValue(nowStr());
+    invalidateCache();
+    return { rotated: true, settings: fresh };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Apps Script Time-driven trigger-এর জন্য সহায়ক ফাংশন
+function rotateExpiredFileTokens() {
+  const sheet = getDataSheet();
+  ensureColumns(sheet);
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  const portals = sheet.getRange(2, C.PORTAL, last - 1, 1).getDisplayValues();
+  let rotatedCount = 0;
+  for (let i = 0; i < portals.length; i++) {
+    const s = parsePortalSettings(portals[i][0]);
+    if (s.fileLinkEnabled && !s.filePasswordRequired && s.autoRotateFileLink) {
+      const res = checkAndRotateFileTokenIfExpired(sheet, i + 2, s);
+      if (res.rotated) rotatedCount++;
+    }
+  }
+  return rotatedCount;
+}
+
 function authorizeFilePortal(fileToken, fileKey) {
   fileToken = str(fileToken).trim();
   fileKey = str(fileKey).trim();
-  if (!fileToken || !fileKey) {
-    return { ok: false, res: { status: "unauthorized", message: "File Token বা পাসওয়ার্ড দেওয়া হয়নি।" } };
+  if (!fileToken) {
+    return { ok: false, res: { status: "unauthorized", message: "ফাইল লিংক টোকেন দেওয়া হয়নি।" } };
   }
   const sheet = getDataSheet();
   const rowNum = findRowByFileToken(sheet, fileToken);
   if (!rowNum) {
-    return { ok: false, res: { status: "error", message: "ফাইল লিংকটি পাওয়া যায়নি বা মেয়াদোত্তীর্ণ!" } };
+    return { ok: false, res: { status: "error", message: "ফাইল লিংকটি পাওয়া যায়নি বা মেয়াদ শেষ হয়ে পরিবর্তন করা হয়েছে!" } };
   }
   const row = readRow(sheet, rowNum);
   if (isTrashed(row)) {
@@ -557,27 +678,64 @@ function authorizeFilePortal(fileToken, fileKey) {
   if (!settings.fileLinkEnabled) {
     return { ok: false, res: { status: "error", message: "এই ফাইল লিংকটি বর্তমানে বন্ধ (OFF) আছে।" } };
   }
-  if (!settings.fileKey) {
-    return { ok: false, res: { status: "unauthorized", message: "ফাইল লিংকের পাসওয়ার্ড সেট করা হয়নি।" } };
+
+  // অটো-রোটেট যাচাই (শুধুমাত্র পাসওয়ার্ড OFF থাকলে)
+  const rot = checkAndRotateFileTokenIfExpired(sheet, rowNum, settings);
+  if (rot.rotated) {
+    return {
+      ok: false,
+      res: {
+        status: "expired",
+        message: "এই লিংকটির নির্ধারিত মেয়াদ শেষ হয়ে গেছে এবং স্বয়ংক্রিয়ভাবে নতুন লিংক তৈরি হয়েছে। অনুগ্রহ করে নতুন লিংক সংগ্রহ করুন।"
+      }
+    };
   }
-  const chk = checkStudentKey("file_" + fileToken, settings.fileKey, fileKey);
-  if (!chk.ok) return { ok: false, res: chk.res };
-  return { ok: true, row: row, rowNum: rowNum, settings: settings };
+
+  if (settings.filePasswordRequired) {
+    if (!fileKey) {
+      return { ok: false, res: { status: "unauthorized", message: "এই ফাইলগুলো দেখতে পাসওয়ার্ড দিন।" } };
+    }
+    if (!settings.fileKey) {
+      return { ok: false, res: { status: "unauthorized", message: "ফাইল লিংকের পাসওয়ার্ড সেট করা হয়নি।" } };
+    }
+    const chk = checkStudentKey("file_" + fileToken, settings.fileKey, fileKey);
+    if (!chk.ok) return { ok: false, res: chk.res };
+    return { ok: true, row: row, rowNum: rowNum, settings: settings, printOnly: false };
+  }
+
+  // পাসওয়ার্ড OFF মোড — সরাসরি এক্সেস, তবে কঠোর Print-Only সিকিউরিটি
+  return { ok: true, row: row, rowNum: rowNum, settings: settings, printOnly: true };
 }
 
 function filePortalWelcome(fileToken) {
   fileToken = str(fileToken).trim();
-  if (!fileToken) return { status: "error", message: "Invalid file link!" };
+  if (!fileToken) return { status: "error", message: "অকার্যকর ফাইল লিংক!" };
   const sheet = getDataSheet();
   const rowNum = findRowByFileToken(sheet, fileToken);
-  if (!rowNum) return { status: "error", message: "ফাইল লিংকটি পাওয়া যায়নি বা মেয়াদোত্তীর্ণ!" };
+  if (!rowNum) return { status: "error", message: "ফাইল লিংকটি পাওয়া যায়নি বা মেয়াদ শেষ হয়ে পরিবর্তন করা হয়েছে!" };
   const row = readRow(sheet, rowNum);
   if (isTrashed(row)) return { status: "error", message: "ফাইল লিংকটি পাওয়া যায়নি!" };
   const settings = parsePortalSettings(row[C.PORTAL - 1]);
   if (!settings.fileLinkEnabled) {
     return { status: "error", message: "এই ফাইল লিংকটি বর্তমানে বন্ধ (OFF) আছে।" };
   }
-  return { status: "success", studentName: row[1], studentId: row[0] };
+  const rot = checkAndRotateFileTokenIfExpired(sheet, rowNum, settings);
+  if (rot.rotated) {
+    return {
+      status: "expired",
+      message: "এই লিংকটির নির্ধারিত মেয়াদ শেষ হয়ে গেছে এবং স্বয়ংক্রিয়ভাবে নতুন লিংক তৈরি হয়েছে। অনুগ্রহ করে নতুন লিংক সংগ্রহ করুন।"
+    };
+  }
+  return {
+    status: "success",
+    studentName: row[1],
+    studentId: row[0],
+    requirePassword: settings.filePasswordRequired !== false,
+    printOnly: settings.filePasswordRequired === false,
+    autoRotateFileLink: settings.autoRotateFileLink === true,
+    fileRotateMinutes: settings.fileRotateMinutes || 30,
+    fileTokenUpdatedAt: settings.fileTokenUpdatedAt || ""
+  };
 }
 
 function filePortalData(fileToken, fileKey) {
@@ -591,7 +749,7 @@ function filePortalData(fileToken, fileKey) {
   let docIdx = 0;
 
   UNIS.forEach((u, i) => {
-    const base = 10 + i * 4;
+    const base = getUniColStart0(i);
     const o = rich[u.key] || {};
     const appId = o.id || str(auth.row[base + 2]).trim();
     const pass = o.pass || str(auth.row[base + 3]).trim();
@@ -644,6 +802,11 @@ function filePortalData(fileToken, fileKey) {
     status: "success",
     studentName: auth.row[1],
     studentId: auth.row[0],
+    printOnly: auth.printOnly === true,
+    requirePassword: auth.settings.filePasswordRequired !== false,
+    autoRotateFileLink: auth.settings.autoRotateFileLink === true,
+    fileRotateMinutes: auth.settings.fileRotateMinutes || 30,
+    fileTokenUpdatedAt: auth.settings.fileTokenUpdatedAt || "",
     appliedUnis: appliedUnis,
     unappliedUnis: unappliedUnis,
     uniLinks: s.uniLinks || {}
@@ -675,6 +838,13 @@ function getPrintFile(fileToken, fileKey, docIndex) {
 function filePortalZip(fileToken, fileKey) {
   const auth = authorizeFilePortal(fileToken, fileKey);
   if (!auth.ok) return auth.res;
+  // পাসওয়ার্ড OFF (প্রিন্ট-অনলি) মোডে ZIP ডাউনলোড কঠোরভাবে বন্ধ
+  if (!auth.settings.filePasswordRequired) {
+    return {
+      status: "error",
+      message: "প্রিন্ট-অনলি মোডে (পাসওয়ার্ড ছাড়া লিংকে) ZIP ডাউনলোড নিষিদ্ধ। শুধুমাত্র প্রিন্ট করা যাবে।"
+    };
+  }
   return buildZip(auth.row);
 }
 
@@ -685,8 +855,8 @@ function updateStudentFileSettings(data) {
   const rowNum = findRowByToken(sheet, str(data.token).trim());
   if (!rowNum) return { status: "error", message: "Student record not found." };
 
-  const newKey = str(data.fileKey).trim();
-  if (data.fileKey !== undefined && newKey && newKey.length < 4) {
+  const newKey = data.fileKey !== undefined ? str(data.fileKey).trim() : undefined;
+  if (newKey !== undefined && newKey && newKey.length < 4) {
     return { status: "error", message: "ফাইল পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।" };
   }
 
@@ -695,11 +865,35 @@ function updateStudentFileSettings(data) {
   try {
     const freshRow = readRow(sheet, rowNum);
     const current = parsePortalSettings(freshRow[C.PORTAL - 1]);
+
+    const nextPassReq = typeof data.filePasswordRequired === "boolean"
+      ? data.filePasswordRequired
+      : current.filePasswordRequired;
+
+    const nextRotateEnabled = (!nextPassReq && typeof data.autoRotateFileLink === "boolean")
+      ? data.autoRotateFileLink
+      : (nextPassReq ? false : current.autoRotateFileLink);
+
+    const parsedMins = parseInt(data.fileRotateMinutes, 10);
+    const nextRotateMins = (!isNaN(parsedMins) && parsedMins >= 1 && parsedMins <= 10080)
+      ? parsedMins
+      : (current.fileRotateMinutes || 30);
+
+    const regen = data.regenerateFileToken === true || !current.fileToken;
+    const turnedOnRotate = (!current.autoRotateFileLink && nextRotateEnabled);
+    const minsChanged = (nextRotateMins !== current.fileRotateMinutes);
+
     const updated = {
       showPasswords: current.showPasswords,
       fileLinkEnabled: typeof data.fileLinkEnabled === "boolean" ? data.fileLinkEnabled : current.fileLinkEnabled,
-      fileToken: (data.regenerateFileToken === true || !current.fileToken) ? generateToken() : current.fileToken,
-      fileKey: newKey || current.fileKey || generateKey()
+      filePasswordRequired: nextPassReq,
+      fileToken: regen ? generateToken() : current.fileToken,
+      fileKey: (newKey && newKey.length >= 4) ? newKey : (current.fileKey || generateKey()),
+      autoRotateFileLink: nextRotateEnabled,
+      fileRotateMinutes: nextRotateMins,
+      fileTokenUpdatedAt: (regen || turnedOnRotate || minsChanged || !current.fileTokenUpdatedAt)
+        ? new Date().toISOString()
+        : current.fileTokenUpdatedAt
     };
 
     const cell = sheet.getRange(rowNum, C.PORTAL);
@@ -840,13 +1034,20 @@ function doGet(e) {
   }
   if (action === "getPortalWelcome") return jsonResponse(portalWelcome(p.token));
   if (action === "getStudentPortal") return jsonResponse(portalData(p.token, p.key));
+  if (action === "getFilePortalWelcome") return jsonResponse(filePortalWelcome(p.fileToken));
 
   try {
-    return HtmlService.createHtmlOutputFromFile("adm-hub")
+    return HtmlService.createHtmlOutputFromFile("index")
       .setTitle("Admission Hub Pro")
       .addMetaTag("viewport", "width=device-width, initial-scale=1");
-  } catch (err) {
-    return ContentService.createTextOutput("Admission Hub Pro API is running.");
+  } catch (err1) {
+    try {
+      return HtmlService.createHtmlOutputFromFile("adm-hub")
+        .setTitle("Admission Hub Pro")
+        .addMetaTag("viewport", "width=device-width, initial-scale=1");
+    } catch (err2) {
+      return ContentService.createTextOutput("Admission Hub Pro API is running.");
+    }
   }
 }
 
@@ -863,7 +1064,8 @@ const WRITE_ACTIONS = {
   bulkGenerateAccess: true,
   importStudents: true,
   restoreBackup: true,
-  saveSettings: true
+  saveSettings: true,
+  deleteDriveFile: true
 };
 
 function doPost(e) {
@@ -871,9 +1073,10 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     const action = data.action;
 
-    // পাবলিক রুট (স্টুডেন্ট পোর্টাল ও ফাইল লিংক)
+    // পাবলিক রুট (স্টুডেন্ট পোর্টাল ও দোকানদার/ফাইল লিংক)
     if (action === "getPortalWelcome") return jsonResponse(portalWelcome(data.token));
     if (action === "getStudentPortal") return jsonResponse(portalData(data.token, data.key));
+    if (action === "getStudentPortalFile") return jsonResponse(getStudentPortalFile(data.token, data.key, data.fileId));
     if (action === "portalZip") return jsonResponse(portalZip(data.token, data.key));
     if (action === "getFilePortalWelcome") return jsonResponse(filePortalWelcome(data.fileToken));
     if (action === "getFilePortalData") return jsonResponse(filePortalData(data.fileToken, data.fileKey));
@@ -913,6 +1116,7 @@ function doPost(e) {
         case "importStudents":     result = handleImport(data); break;
         case "restoreBackup":      result = handleRestoreBackup(data); break;
         case "saveSettings":       result = handleSaveSettings(data); break;
+        case "deleteDriveFile":    result = handleDeleteDriveFile(data); break;
         default:                   result = { status: "error", message: "Unknown action" };
       }
       invalidateCache();
@@ -952,6 +1156,17 @@ function handleUploadFile(data) {
   };
 }
 
+function handleDeleteDriveFile(data) {
+  const fileId = str(data.fileId).trim();
+  if (!fileId) return { status: "error", message: "File ID দেওয়া হয়নি।" };
+  try {
+    DriveApp.getFileById(fileId).setTrashed(true);
+    return { status: "success" };
+  } catch (e) {
+    return { status: "error", message: "ড্রাইভ ফাইল ট্র্যাশে পাঠানো যায়নি: " + e.toString() };
+  }
+}
+
 function buildStudentRow(data, studentId, keep) {
   const row = [
     studentId,
@@ -967,7 +1182,8 @@ function buildStudentRow(data, studentId, keep) {
   ];
 
   const rich = data.richUniData || {};
-  UNIS.forEach(u => {
+  // প্রথম ৯টি বিশ্ববিদ্যালয় (কলাম ১১–৪৬)
+  UNIS.slice(0, 9).forEach(u => {
     const o = rich[u.key] || {};
     const unitsTag = (o.units && o.units.length) ? `[Units: ${o.units.join(", ")}]` : "";
     const payAndOtp = [
@@ -982,14 +1198,32 @@ function buildStudentRow(data, studentId, keep) {
     row.push(o.pass || "");
   });
 
+  // কলাম ৪৭–৫৪
   row.push(JSON.stringify(rich));
   row.push(JSON.stringify(data.extraUnis || []));
   row.push(keep.key || "");
   row.push(keep.token || "");
   row.push(keep.status || "Active");
   row.push(keep.trashedAt || "");
-  row.push(keep.portal || JSON.stringify({ showPasswords: true }));
+  row.push(keep.portal || JSON.stringify({ showPasswords: true, filePasswordRequired: true }));
   row.push(nowStr());
+
+  // অতিরিক্ত কোর বিশ্ববিদ্যালয় (SUST: কলাম ৫৫–৫৮)
+  UNIS.slice(9).forEach(u => {
+    const o = rich[u.key] || {};
+    const unitsTag = (o.units && o.units.length) ? `[Units: ${o.units.join(", ")}]` : "";
+    const payAndOtp = [
+      unitsTag,
+      o.payMob ? "Pay: " + o.payMob : "",
+      o.otp ? "OTP: " + o.otp : ""
+    ].filter(Boolean).join(" | ");
+
+    row.push(o.applied || "");
+    row.push(payAndOtp);
+    row.push(o.id || "");
+    row.push(o.pass || "");
+  });
+
   return normalizeRow(row);
 }
 
@@ -1077,12 +1311,46 @@ function handleSetAccess(data) {
     currentPortal.fileLinkEnabled = data.fileLinkEnabled;
     portalChanged = true;
   }
-  if (data.fileToken !== undefined && str(data.fileToken).trim()) {
-    currentPortal.fileToken = str(data.fileToken).trim();
+  if (typeof data.filePasswordRequired === "boolean") {
+    currentPortal.filePasswordRequired = data.filePasswordRequired;
+    portalChanged = true;
+  }
+  if (data.regenerateFileToken === true) {
+    currentPortal.fileToken = generateToken();
+    currentPortal.fileTokenUpdatedAt = new Date().toISOString();
+    portalChanged = true;
+  } else if (data.fileToken !== undefined && str(data.fileToken).trim()) {
+    const newTok = str(data.fileToken).trim();
+    if (newTok !== currentPortal.fileToken) {
+      currentPortal.fileToken = newTok;
+      currentPortal.fileTokenUpdatedAt = new Date().toISOString();
+    }
     portalChanged = true;
   }
   if (data.fileKey !== undefined && str(data.fileKey).trim()) {
     currentPortal.fileKey = str(data.fileKey).trim();
+    portalChanged = true;
+  }
+  if (typeof data.autoRotateFileLink === "boolean") {
+    const nextRotate = currentPortal.filePasswordRequired ? false : data.autoRotateFileLink;
+    if (nextRotate && (!currentPortal.autoRotateFileLink || !currentPortal.fileTokenUpdatedAt)) {
+      currentPortal.fileTokenUpdatedAt = new Date().toISOString();
+    }
+    currentPortal.autoRotateFileLink = nextRotate;
+    portalChanged = true;
+  }
+  if (data.fileRotateMinutes !== undefined) {
+    const mins = parseInt(data.fileRotateMinutes, 10);
+    if (!isNaN(mins) && mins >= 1 && mins <= 10080) {
+      if (mins !== currentPortal.fileRotateMinutes) {
+        currentPortal.fileTokenUpdatedAt = new Date().toISOString();
+      }
+      currentPortal.fileRotateMinutes = mins;
+      portalChanged = true;
+    }
+  }
+  if (data.resetRotateTimer === true) {
+    currentPortal.fileTokenUpdatedAt = new Date().toISOString();
     portalChanged = true;
   }
 
